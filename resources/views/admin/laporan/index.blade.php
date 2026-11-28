@@ -11,6 +11,29 @@
             </div>
         </div>
     @endif
+    @if (session('error'))
+        <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-r-lg shadow-sm" role="alert">
+            <div class="flex items-center">
+                <i class="fas fa-exclamation-circle mr-2 text-lg"></i>
+                <p class="font-medium">{{ session('error') }}</p>
+            </div>
+        </div>
+    @endif
+    @if ($errors->any())
+        <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-r-lg shadow-sm" role="alert">
+            <div class="flex items-start">
+                <i class="fas fa-exclamation-triangle mr-2 mt-0.5 text-lg"></i>
+                <div>
+                    <p class="font-semibold mb-1">Gagal memproses nomor surat:</p>
+                    <ul class="list-disc list-inside text-sm space-y-0.5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        </div>
+    @endif
 
     <!-- Header Section -->
     <div class="mb-8">
@@ -312,7 +335,10 @@
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium flex items-center space-x-2">
                                     <!-- Tombol Generate / Edit Nomor -->
                                     <button type="button" 
-                                            onclick="openModalGenerateNomor('{{ $surat->id }}', '{{ addslashes($surat->judul) }}', '{{ $surat->nomor_surat ?? '' }}')"
+                                            data-id="{{ $surat->id }}"
+                                            data-judul="{{ $surat->judul }}"
+                                            data-nomor="{{ $surat->nomor_surat ?? '' }}"
+                                            onclick="openModalGenerateNomor(this.dataset.id, this.dataset.judul, this.dataset.nomor)"
                                             class="inline-flex items-center px-3 py-1.5 {{ $surat->nomor_surat ? 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200' : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-sm' }} text-xs font-semibold rounded-lg transition">
                                         <i class="fas {{ $surat->nomor_surat ? 'fa-edit' : 'fa-magic' }} mr-1.5"></i>
                                         {{ $surat->nomor_surat ? 'Ubah Nomor' : 'Generate Nomor' }}

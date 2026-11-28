@@ -132,7 +132,7 @@
                                 <td class="px-6 py-4 text-center whitespace-nowrap">
                                     <div class="flex items-center justify-center gap-2">
                                         @if ($surat->file_path)
-                                            <a href="{{ asset('storage/' . $surat->file_path) }}" target="_blank" 
+                                            <a href="{{ asset('storage/' . $surat->file_path) }}" target="_blank" rel="noopener noreferrer" 
                                                class="inline-flex items-center px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium shadow-sm transition">
                                                 <i class="fas fa-external-link-alt mr-1"></i> Buka PDF
                                             </a>

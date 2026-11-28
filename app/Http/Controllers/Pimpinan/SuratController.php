@@ -738,26 +738,47 @@ class SuratController extends Controller
 
     public function uploadPdf(Request $request)
     {
+        // Validasi ukuran & ekstensi awal (lapisan pertama)
         $request->validate([
-            'file_surat' => 'required|mimes:pdf|max:5120',
+            'file_surat' => 'required|file|max:5120',
+            'judul'      => 'nullable|string|max:255',
         ]);
 
         $file = $request->file('file_surat');
-        $fileName = time() . '_' . $file->getClientOriginalName();
-        $filePath = $file->storeAs('surat_files', $fileName, 'public');
+
+        // ===== KEAMANAN: Validasi MIME type nyata via finfo (bukan dari ekstensi) =====
+        // Mencegah hacker upload file PHP/JS yang disamarkan sebagai PDF
+        $finfo    = new \finfo(FILEINFO_MIME_TYPE);
+        $realMime = $finfo->file($file->getRealPath());
+
+        if ($realMime !== 'application/pdf') {
+            return redirect()->back()
+                ->withErrors(['file_surat' => 'File harus berupa PDF asli. Tipe file terdeteksi: ' . $realMime])
+                ->withInput();
+        }
 
         $inputJenis = $request->input('jenis');
         $jenis = in_array($inputJenis, ['masuk', 'keluar']) ? $inputJenis : 'masuk';
 
+        // ===== KEAMANAN: Gunakan UUID sebagai nama file (mencegah enumerasi & timing attack) =====
+        $uuid     = \Illuminate\Support\Str::uuid();
+        $fileName = $uuid . '.pdf';
+        $filePath = $file->storeAs('surat_files', $fileName, 'public');
+
+        // ===== KEAMANAN: Sanitasi judul — cegah XSS via nama file asli =====
+        $rawJudul = $request->input('judul')
+            ?? pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+        $judul = strip_tags(substr($rawJudul, 0, 255));
+
         $surat = new Surat();
-        $surat->user_id = auth()->id();
-        $surat->jenis = $jenis;
-        $surat->judul = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-        $surat->isi = 'File PDF diunggah.';
-        $surat->status = 'disetujui';
-        $surat->file_path = $filePath;
-        $surat->tujuan = $request->input('tujuan') ?: '-';
-        $surat->nama_instansi = $request->input('nama_instansi') ?: '-';
+        $surat->user_id      = auth()->id();
+        $surat->jenis        = $jenis;
+        $surat->judul        = $judul;
+        $surat->isi          = 'File PDF diunggah.';
+        $surat->status       = 'disetujui';
+        $surat->file_path    = $filePath;
+        $surat->tujuan       = strip_tags($request->input('tujuan') ?? '-');
+        $surat->nama_instansi = strip_tags($request->input('nama_instansi') ?? '-');
         $surat->save();
 
         return redirect()->back()->with('success', 'File PDF Surat Masuk berhasil diunggah!');

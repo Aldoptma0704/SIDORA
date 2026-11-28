@@ -34,14 +34,15 @@ class SuratController extends Controller
     public function storeSuratMasuk(Request $request)
     {
         $request->validate([
-            'judul' => 'required|string|max:255',
-            'nama_instansi' => 'required|string|max:255',
-            'nomor_surat' => 'nullable|string|max:100',
-            'sifat' => 'nullable|string|max:50',
-            'lampiran' => 'nullable|string|max:100',
-            'isi' => 'nullable|string',
-            'file_surat' => 'required|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240',
-            'pegawai_id' => 'nullable|exists:users,id',
+            'judul'         => ['required', 'string', 'max:255'],
+            'nama_instansi' => ['required', 'string', 'max:255'],
+            'nomor_surat'   => ['nullable', 'string', 'max:100'],
+            'sifat'         => ['nullable', 'in:Biasa,Segera,Rahasia,Sangat Rahasia'],
+            'lampiran'      => ['nullable', 'string', 'max:100'],
+            'isi'           => ['nullable', 'string', 'max:5000'],
+            // Hanya PDF dan gambar, maksimum 10 MB
+            'file_surat'    => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
+            'pegawai_id'    => ['nullable', 'integer', 'exists:users,id'],
         ]);
 
         $filePath = $request->file('file_surat')->store('surat_masuk', 'public');
@@ -111,8 +112,8 @@ class SuratController extends Controller
     public function bulkDestroySuratMasuk(Request $request)
     {
         $request->validate([
-            'ids' => 'required|array',
-            'ids.*' => 'exists:surats,id',
+            'ids'   => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:surats,id'],
         ]);
 
         $suratsToDelete = Surat::where('jenis', 'masuk')
@@ -219,22 +220,41 @@ class SuratController extends Controller
      */
     public function generateNomor(Request $request, $id)
     {
+        // Catatan: jangan pakai rule 'integer' untuk nomor_urut & bulan karena
+        // angka dengan nol di depan seperti '0001' atau '09' ditolak oleh filter_var(FILTER_VALIDATE_INT).
         $request->validate([
-            'kode_klasifikasi' => 'required|string|max:50',
-            'nomor_urut'       => 'required|string|max:20',
-            'kode_unit'        => 'required|string|max:20',
-            'bulan'            => 'required|string|max:10',
-            'tahun'            => 'required|string|max:10',
+            'kode_klasifikasi' => ['required', 'string', 'max:50',  'regex:/^[0-9A-Za-z.\-\/]+$/'],
+            'nomor_urut'       => ['required', 'string', 'regex:/^[0-9]{1,6}$/'],
+            'kode_unit'        => ['required', 'string', 'max:30',  'regex:/^[0-9A-Za-z.\-\/]+$/'],
+            'bulan'            => ['required', 'string', 'regex:/^(0?[1-9]|1[0-2])$/'],
+            'tahun'            => ['required', 'integer', 'min:2000', 'max:2100'],
+        ], [
+            'kode_klasifikasi.required' => 'Kode klasifikasi wajib diisi.',
+            'kode_klasifikasi.regex'    => 'Format kode klasifikasi tidak valid.',
+            'nomor_urut.required'       => 'Nomor urut wajib diisi.',
+            'nomor_urut.regex'          => 'Nomor urut hanya boleh berupa 1–6 digit angka.',
+            'kode_unit.required'        => 'Kode unit wajib diisi.',
+            'kode_unit.regex'           => 'Format kode unit tidak valid.',
+            'bulan.required'            => 'Bulan wajib diisi.',
+            'bulan.regex'               => 'Bulan harus bernilai 01 sampai 12.',
+            'tahun.required'            => 'Tahun wajib diisi.',
+            'tahun.integer'             => 'Tahun harus berupa angka 4 digit.',
+            'tahun.min'                 => 'Tahun minimal 2000.',
+            'tahun.max'                 => 'Tahun maksimal 2100.',
         ]);
+
+        if ((int) $request->nomor_urut < 1) {
+            return back()->withErrors(['nomor_urut' => 'Nomor urut minimal bernilai 1.'])->withInput();
+        }
 
         $surat = Surat::findOrFail($id);
 
         $kodeKlasifikasi = trim($request->kode_klasifikasi);
         // Pastikan nomor urut minimal 4 digit (misal: 0001)
         $nomorUrutRaw    = trim($request->nomor_urut);
-        $nomorUrut       = is_numeric($nomorUrutRaw) ? str_pad($nomorUrutRaw, 4, '0', STR_PAD_LEFT) : $nomorUrutRaw;
+        $nomorUrut       = str_pad((int) $nomorUrutRaw, 4, '0', STR_PAD_LEFT);
         $kodeUnit        = trim($request->kode_unit);
-        $bulan           = str_pad(trim($request->bulan), 2, '0', STR_PAD_LEFT);
+        $bulan           = str_pad((int) trim($request->bulan), 2, '0', STR_PAD_LEFT);
         $tahun           = trim($request->tahun);
 
         $nomorSurat = "{$kodeKlasifikasi}/{$nomorUrut}/{$kodeUnit}/{$bulan}/{$tahun}";
@@ -321,11 +341,11 @@ class SuratController extends Controller
     public function bulkDestroySurat(Request $request)
     {
         $request->validate([
-            'ids' => 'required|array',
-            'ids.*' => 'exists:surats,id',
+            'ids'   => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:surats,id'],
         ]);
 
-        $suratIds = $request->input('ids');
+        $suratIds = array_map('intval', $request->input('ids', []));
 
         $suratsToDelete = Surat::whereIn('id', $suratIds)->get();
 

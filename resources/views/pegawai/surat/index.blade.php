@@ -336,7 +336,7 @@
                                         <div class="flex items-center justify-center space-x-2">
                                             {{-- Tombol Lihat/Preview --}}
                                             @if ($surat->file_path)
-                                                <a href="{{ asset('storage/' . $surat->file_path) }}" target="_blank" 
+                                                <a href="{{ asset('storage/' . $surat->file_path) }}" target="_blank" rel="noopener noreferrer" 
                                                    class="group inline-flex items-center px-3 py-1.5 text-xs font-medium text-white bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-800 hover:to-gray-900 rounded-lg shadow-sm hover:shadow transform hover:scale-105 transition-all duration-200">
                                                     <i class="fas fa-file-pdf mr-1.5 text-red-300"></i> 
                                                     Lihat PDF

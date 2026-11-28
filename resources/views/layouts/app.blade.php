@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'SIDORA - Sistem Informasi Dokumen Resmi')</title>
+    {{-- ===== KEAMANAN: CSRF Token Meta — dibutuhkan oleh request AJAX/fetch agar terlindungi CSRF ===== --}}
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>

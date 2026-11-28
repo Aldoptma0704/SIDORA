@@ -226,7 +226,11 @@
                 </div>
 
                 <div class="shrink-0 flex items-center">
-                    <button type="button" onclick="openModalGenerateNomor('{{ $surat->id }}', '{{ addslashes($surat->judul) }}', '{{ $surat->nomor_surat ?? '' }}')"
+                    <button type="button"
+                            data-id="{{ $surat->id }}"
+                            data-judul="{{ $surat->judul }}"
+                            data-nomor="{{ $surat->nomor_surat ?? '' }}"
+                            onclick="openModalGenerateNomor(this.dataset.id, this.dataset.judul, this.dataset.nomor)"
                             class="inline-flex items-center px-4 py-2.5 {{ $surat->nomor_surat ? 'bg-indigo-600 hover:bg-indigo-700 text-white' : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-md' }} text-xs font-bold rounded-xl transition">
                         <i class="fas {{ $surat->nomor_surat ? 'fa-edit' : 'fa-magic' }} mr-2"></i>
                         {{ $surat->nomor_surat ? 'Ubah Nomor Surat' : 'Generate Nomor Surat' }}
@@ -248,7 +252,7 @@
                             <p class="text-xs text-gray-500">Berkas surat asli diunggah dalam format PDF</p>
                         </div>
                     </div>
-                    <a href="{{ asset('storage/' . $surat->file_path) }}" target="_blank" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
+                    <a href="{{ asset('storage/' . $surat->file_path) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
                         <i class="fas fa-external-link-alt mr-1.5"></i> Buka di Tab Baru
                     </a>
                 </div>
@@ -299,7 +303,7 @@
                             @if ($lamanVal || $posElVal)
                                 <p class="text-xs text-black leading-tight m-0">
                                     @if ($lamanVal)
-                                        <span>Laman: <a href="{{ $lamanUrl }}" target="_blank" class="text-blue-600 underline">{{ $lamanVal }}</a></span>
+                                        <span>Laman: <a href="{{ $lamanUrl }}" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline">{{ $lamanVal }}</a></span>
                                     @endif
                                     @if ($lamanVal && $posElVal)
                                         <span class="mx-1 font-semibold">|</span>
@@ -328,7 +332,7 @@
                             <h2 class="text-md font-semibold uppercase">DINAS TENAGA KERJA</h2>
                             <p class="text-xs">
                                 Jl. Gatot Subroto No.28 Kotak Pos 78 Telp. (0721) 252065, Fax. 262856 <br>
-                                Laman: <a href="https://disnaker.lampungprov.go.id" class="text-blue-600 underline" target="_blank">https://disnaker.lampungprov.go.id</a> |
+                                Laman: <a href="https://disnaker.lampungprov.go.id" class="text-blue-600 underline" target="_blank" rel="noopener noreferrer">https://disnaker.lampungprov.go.id</a> |
                                 Pos-el: <a href="mailto:lampungnaker@gmail.com" class="text-blue-600 underline">lampungnaker@gmail.com</a>
                             </p>
                         </div>

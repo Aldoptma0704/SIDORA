@@ -146,7 +146,7 @@
                             </p>
                         </div>
                     </div>
-                    <a href="{{ asset('storage/' . $surat->file_path) }}" target="_blank" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
+                    <a href="{{ asset('storage/' . $surat->file_path) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
                         <i class="fas fa-external-link-alt mr-1.5"></i> Buka di Tab Baru
                     </a>
                 </div>
@@ -199,7 +199,7 @@
                     @if ($lamanVal || $posElVal)
                         <p class="text-xs text-black leading-tight m-0">
                             @if ($lamanVal)
-                                <span>Laman: <a href="{{ $lamanUrl }}" target="_blank" class="text-blue-600 underline">{{ $lamanVal }}</a></span>
+                                <span>Laman: <a href="{{ $lamanUrl }}" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline">{{ $lamanVal }}</a></span>
                             @endif
                             @if ($lamanVal && $posElVal)
                                 <span class="mx-1 font-semibold">|</span>
@@ -229,7 +229,7 @@
                     <h2 class="text-md font-semibold uppercase">DINAS TENAGA KERJA</h2>
                     <p class="text-xs">
                         Jl. Gatot Subroto No.28 Kotak Pos 78 Telp. (0721) 252065, Fax. 262856 <br>
-                        Laman: <a href="https://disnaker.lampungprov.go.id" class="text-blue-600 underline" target="_blank">https://disnaker.lampungprov.go.id</a> |
+                        Laman: <a href="https://disnaker.lampungprov.go.id" class="text-blue-600 underline" target="_blank" rel="noopener noreferrer">https://disnaker.lampungprov.go.id</a> |
                         Pos-el: <a href="mailto:lampungnaker@gmail.com" class="text-blue-600 underline">lampungnaker@gmail.com</a>
                     </p>
                 </div>

@@ -569,45 +569,66 @@ class SuratController extends Controller
     public function uploadPdf(Request $request)
     {
         $request->validate([
-            'file_surat' => 'required|mimes:pdf|max:5120',
+            // Hanya PDF murni yang diterima — validasi MIME type ketat
+            'file_surat' => ['required', 'file', 'mimes:pdf', 'max:5120'],
         ]);
 
         $file = $request->file('file_surat');
-        $fileName = time() . '_' . $file->getClientOriginalName();
-        $filePath = $file->storeAs('surat_files', $fileName, 'public');
+
+        // Validasi bahwa isi file benar-benar PDF (bukan file berbahaya dengan ekstensi .pdf palsu)
+        $finfo    = new \finfo(FILEINFO_MIME_TYPE);
+        $mimeType = $finfo->file($file->getRealPath());
+
+        if ($mimeType !== 'application/pdf') {
+            return back()->withErrors(['file_surat' => 'File yang diunggah bukan file PDF yang valid.']);
+        }
+
+        // Gunakan nama file acak (UUID) agar tidak bisa diterka orang lain
+        $safeFileName = \Illuminate\Support\Str::uuid() . '.pdf';
+        $filePath     = $file->storeAs('surat_files', $safeFileName, 'public');
 
         $inputJenis = $request->input('jenis');
-        $jenis = in_array($inputJenis, ['masuk', 'keluar']) ? $inputJenis : 'masuk';
+        $jenis      = in_array($inputJenis, ['masuk', 'keluar'], true) ? $inputJenis : 'masuk';
 
-        $surat = new Surat();
-        $surat->user_id = auth()->id();
-        $surat->jenis = $jenis;
-        $surat->judul = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-        $surat->isi = 'File PDF diunggah.';
+        // Judul diambil dari nama file asli, disanitasi (strip tag dan karakter aneh)
+        $rawTitle = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+        $judul    = strip_tags(substr($rawTitle, 0, 255));
+
+        $surat           = new Surat();
+        $surat->user_id  = auth()->id();
+        $surat->jenis    = $jenis;
+        $surat->judul    = $judul ?: 'File PDF';
+        $surat->isi      = 'File PDF diunggah.';
         $surat->file_path = $filePath;
-        $surat->status = $jenis === 'masuk' ? 'disetujui' : 'menunggu';
+        $surat->status   = $jenis === 'masuk' ? 'disetujui' : 'menunggu';
         $surat->save();
 
         $redirectParams = $request->filled('jenis') ? ['jenis' => $request->input('jenis')] : [];
-        return redirect()->route('pegawai.surat.index', $redirectParams)->with('success', 'File surat PDF berhasil diunggah.');
+        return redirect()->route('pegawai.surat.index', $redirectParams)
+                         ->with('success', 'File surat PDF berhasil diunggah.');
     }
 
     public function updateApi(Request $request, $id)
     {
         $surat = Surat::findOrFail($id);
 
-        // update field sesuai kebutuhan
-        $surat->update($request->only([
-            'perihal',
-            'tujuan',
-            'isi',
-            'tanggal'
-        ]));
+        // Pastikan hanya pemilik surat yang bisa update via API (cegah IDOR)
+        if ($surat->user_id !== auth()->id()) {
+            return response()->json(['error' => 'Akses ditolak.'], 403);
+        }
+
+        // Validasi input API
+        $validated = $request->validate([
+            'tujuan' => ['nullable', 'string', 'max:500'],
+            'isi'    => ['nullable', 'string', 'max:50000'],
+        ]);
+
+        $surat->update($validated);
 
         return response()->json([
             'success' => true,
             'message' => 'Surat berhasil diupdate',
-            'data' => $surat
+            'data'    => $surat->only(['id', 'judul', 'tujuan', 'status', 'updated_at']),
         ]);
     }
 

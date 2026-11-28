@@ -28,7 +28,7 @@
 
             <div class="flex items-center space-x-2">
                 @if($surat->file_path)
-                    <a href="{{ asset('storage/' . $surat->file_path) }}" target="_blank" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-xl shadow-sm transition">
+                    <a href="{{ asset('storage/' . $surat->file_path) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-xl shadow-sm transition">
                         <i class="fas fa-external-link-alt mr-1.5"></i> Buka Berkas Asli
                     </a>
                 @endif
@@ -181,7 +181,7 @@
                             <div class="p-8 text-center bg-gray-50 rounded-xl border border-gray-200">
                                 <i class="fas fa-file-alt text-4xl text-gray-400 mb-2"></i>
                                 <p class="text-sm font-semibold text-gray-700">Berkas format {{ strtoupper($ext) }}</p>
-                                <a href="{{ asset('storage/' . $surat->file_path) }}" target="_blank" class="inline-flex items-center px-4 py-2 mt-3 bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold rounded-lg shadow-sm">
+                                <a href="{{ asset('storage/' . $surat->file_path) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-4 py-2 mt-3 bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold rounded-lg shadow-sm">
                                     <i class="fas fa-download mr-1.5"></i> Unduh Berkas untuk Membaca
                                 </a>
                             </div>

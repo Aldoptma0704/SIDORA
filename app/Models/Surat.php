@@ -12,11 +12,12 @@ class Surat extends Model
     protected $fillable = [
         'user_id',
         'pengirim_id',
-        'judul', 
-        'jenis', 
+        'judul',
+        'jenis',
         'isi',
-        'status',
-        'nomor_surat',
+        // ===== KEAMANAN: 'status' dan 'nomor_surat' SENGAJA TIDAK ADA di fillable =====
+        // Kedua field ini hanya boleh diset secara eksplisit via kode (bukan dari input user)
+        // untuk mencegah Mass Assignment Attack (pengguna mengirim status=disetujui dll)
         'sifat',
         'lampiran',
         'tujuan',

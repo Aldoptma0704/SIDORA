@@ -221,7 +221,7 @@
                                     <!-- Berkas -->
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         @if($surat->file_path)
-                                            <a href="{{ asset('storage/' . $surat->file_path) }}" target="_blank" class="inline-flex items-center px-2.5 py-1 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition">
+                                            <a href="{{ asset('storage/' . $surat->file_path) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-2.5 py-1 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition">
                                                 <i class="fas fa-file-pdf mr-1 text-red-500"></i>
                                                 Lihat Berkas
                                             </a>

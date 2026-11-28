@@ -3,271 +3,394 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Sistem Surat Dinas</title>
+    <title>Masuk — SIDORA | Dinas Provinsi Lampung</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* Floating label styles */
-        .input-group {
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+
+        :root {
+            --merah:   #9B1C1C; /* merah Lampung */
+            --merah-t: #7F1D1D;
+            --emas:    #B7881C; /* emas/siger */
+            --emas-t:  #92650A;
+            --krem:    #FEF9EF;
+        }
+
+        /* ===== BACKGROUND KIRI ===== */
+        .panel-kiri {
+            background: linear-gradient(160deg, #7F1D1D 0%, #9B1C1C 45%, #B91C1C 100%);
             position: relative;
-            margin-bottom: 1.5rem;
+            overflow: hidden;
         }
-        
-        .input-label {
+
+        /* Motif batik geometris Lampung — tapis-inspired */
+        .panel-kiri::before {
+            content: '';
             position: absolute;
-            top: 50%;
-            left: 16px;
-            transform: translateY(-50%);
-            background: linear-gradient(to right, #ffffff, #ffffff);
-            padding: 0 8px;
-            color: #6B7280;
-            transition: all 0.3s ease;
-            pointer-events: none;
-            font-weight: 500;
-            z-index: 10;
+            inset: 0;
+            background-image:
+                repeating-linear-gradient(45deg,  rgba(183,136,28,.08) 0px, rgba(183,136,28,.08) 1px, transparent 1px, transparent 20px),
+                repeating-linear-gradient(-45deg, rgba(183,136,28,.08) 0px, rgba(183,136,28,.08) 1px, transparent 1px, transparent 20px);
+            background-size: 28px 28px;
         }
-        
-        .input-field:focus + .input-label,
-        .input-field:not(:placeholder-shown) + .input-label {
-            top: -12px;
-            left: 12px;
-            font-size: 12px;
-            color: #1E40AF;
-            font-weight: 600;
-        }
-        
-        .input-field {
-            transition: all 0.3s ease;
-        }
-        
-        .input-field:focus {
-            box-shadow: 0 4px 12px rgba(30, 64, 175, 0.15);
-        }
-        
-        /* Blue gradient background */
-        .blue-gradient-bg {
-            background: linear-gradient(135deg, #1E3A8A 0%, #1E40AF 50%, #3B82F6 100%);
-        }
-        
-        /* Glass card effect */
-        .glass-card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
-        }
-        
-        /* Button styles */
-        .btn-primary {
-            background: linear-gradient(135deg, #1E40AF, #1E3A8A);
-            transition: all 0.3s ease;
-        }
-        
-        .btn-primary:hover {
-            background: linear-gradient(135deg, #1E3A8A, #1E2A5A);
-            box-shadow: 0 6px 20px rgba(30, 64, 175, 0.3);
-        }
-        
-        /* Mobile optimizations */
-        @media (max-width: 640px) {
-            .container-mobile {
-                padding: 1rem;
-                margin: 0.5rem;
-            }
-            
-            .form-mobile {
-                padding: 1.5rem;
-            }
-            
-            .title-mobile {
-                font-size: 1.5rem;
-                line-height: 2rem;
-            }
-        }
-        
-        /* Loading spinner */
-        .spinner {
-            border: 2px solid rgba(255, 255, 255, 0.3);
+
+        /* Lingkaran dekoratif */
+        .deco-circle {
+            position: absolute;
             border-radius: 50%;
-            border-top: 2px solid white;
-            width: 16px;
-            height: 16px;
-            animation: spin 1s linear infinite;
+            border: 1px solid rgba(183,136,28,.18);
         }
-        
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        .dc-1 { width: 320px; height: 320px; bottom: -100px; right: -100px; }
+        .dc-2 { width: 200px; height: 200px; top: -60px;    left:  -60px; }
+        .dc-3 { width: 130px; height: 130px; top: 38%;       left:  -40px; border-color: rgba(255,255,255,.08); }
+
+        /* Garis emas horizontal pembatas */
+        .emas-line {
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #B7881C, transparent);
         }
-        
-        /* Focus visible for accessibility */
-        .input-field:focus-visible,
-        .btn-primary:focus-visible {
-            outline: 2px solid #1E40AF;
-            outline-offset: 2px;
+
+        /* ===== PANEL KANAN ===== */
+        .panel-kanan {
+            background: #FAFAFA;
+        }
+
+        /* Input styles */
+        .field-wrap { position: relative; }
+        .field-wrap .fi {
+            position: absolute; left: 14px; top: 50%;
+            transform: translateY(-50%); color: #9ca3af;
+            pointer-events: none; font-size: .85rem;
+            transition: color .2s;
+        }
+        .field-input {
+            width: 100%;
+            padding: .75rem 2.75rem .75rem 2.75rem;
+            border: 1.5px solid #E5E7EB;
+            border-radius: .75rem;
+            font-size: .875rem;
+            color: #1f2937;
+            background: #fff;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .field-input:focus {
+            border-color: var(--merah);
+            box-shadow: 0 0 0 3px rgba(155,28,28,.1);
+        }
+        .field-input:focus + .fi, .field-input:focus ~ .fi { color: var(--merah); }
+        .field-input.err { border-color: #ef4444; }
+
+        /* Toggle password */
+        .toggle-eye {
+            position: absolute; right: 13px; top: 50%;
+            transform: translateY(-50%); color: #9ca3af;
+            cursor: pointer; padding: 4px; transition: color .2s;
+            background: none; border: none; outline: none;
+        }
+        .toggle-eye:hover { color: var(--merah); }
+
+        /* Login button */
+        .btn-masuk {
+            background: linear-gradient(135deg, var(--merah) 0%, var(--merah-t) 100%);
+            color: #fff; border: none; cursor: pointer;
+            transition: all .25s ease;
+            box-shadow: 0 4px 14px rgba(155,28,28,.3);
+        }
+        .btn-masuk:hover:not(:disabled) {
+            background: linear-gradient(135deg, #B91C1C 0%, var(--merah) 100%);
+            box-shadow: 0 6px 20px rgba(155,28,28,.4);
+            transform: translateY(-1px);
+        }
+        .btn-masuk:active:not(:disabled) { transform: translateY(0); }
+        .btn-masuk:disabled { opacity: .65; cursor: not-allowed; }
+
+        /* Spinner */
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spinner-ring {
+            width: 18px; height: 18px;
+            border: 2px solid rgba(255,255,255,.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .75s linear infinite;
+        }
+
+        /* Alert */
+        .alert {
+            border-radius: .75rem;
+            font-size: .82rem;
+            padding: .65rem 1rem;
+            display: flex; align-items: flex-start; gap: .5rem;
+        }
+        .alert-err  { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; border-left: 3px solid #ef4444; }
+        .alert-ok   { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; border-left: 3px solid #22c55e; }
+
+        /* Info chip (badge peran) */
+        .role-chip {
+            display: inline-flex; align-items: center; gap: .4rem;
+            padding: .3rem .75rem; border-radius: 999px;
+            font-size: .72rem; font-weight: 600;
+            background: rgba(183,136,28,.12);
+            border: 1px solid rgba(183,136,28,.3);
+            color: var(--emas);
+        }
+
+        /* Stat item di panel kiri */
+        .stat-item {
+            border-left: 2px solid rgba(183,136,28,.4);
+            padding-left: .75rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1023px) {
+            .panel-kiri { display: none !important; }
         }
     </style>
 </head>
-<body class="min-h-screen blue-gradient-bg flex items-center justify-center p-2 sm:p-4">
-    <!-- Background decorative elements -->
-    <div class="absolute inset-0 overflow-hidden pointer-events-none">
-        <div class="absolute -top-40 -right-40 w-80 h-80 bg-white opacity-10 rounded-full blur-3xl"></div>
-        <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-white opacity-10 rounded-full blur-3xl"></div>
+<body class="min-h-screen bg-gray-100 flex items-center justify-center p-4">
+
+<div class="w-full max-w-5xl rounded-2xl overflow-hidden shadow-2xl flex" style="min-height:580px">
+
+    {{-- ═══════════════════════════════════════════
+         PANEL KIRI — Identitas Dinas Lampung
+    ════════════════════════════════════════════ --}}
+    <div class="panel-kiri w-5/12 flex-shrink-0 flex flex-col justify-between p-10 relative hidden lg:flex">
+        <div class="deco-circle dc-1"></div>
+        <div class="deco-circle dc-2"></div>
+        <div class="deco-circle dc-3"></div>
+
+        {{-- Logo & Nama Dinas --}}
+        <div class="relative z-10">
+            {{-- Emblem / placeholder logo --}}
+            <div class="w-20 h-20 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center mb-6 shadow-lg">
+                {{-- Ganti src dengan logo instansi yang sebenarnya --}}
+                <i class="fas fa-landmark text-yellow-300 text-4xl"></i>
+            </div>
+
+            <div class="emas-line w-16 mb-5 rounded-full"></div>
+
+            <h1 class="text-white font-black text-2xl leading-snug mb-1">SIDORA</h1>
+            <p class="text-red-200 text-sm font-medium mb-1">Sistem Informasi Dokumen Resmi</p>
+            <p class="text-red-200/70 text-xs">Pemerintah Provinsi Lampung</p>
+
+            <div class="emas-line w-24 mt-5 mb-8 rounded-full"></div>
+
+            {{-- Deskripsi singkat --}}
+            <p class="text-red-100/80 text-sm leading-relaxed max-w-xs">
+                Platform pengelolaan surat dinas digital — pembuatan, penandatanganan, disposisi, hingga pengarsipan dalam satu sistem terintegrasi.
+            </p>
+        </div>
+
+        {{-- Info bawah --}}
+        <div class="relative z-10 space-y-5">
+            {{-- Statistik ringkas --}}
+            <div class="grid grid-cols-3 gap-3">
+                @foreach([
+                    ['val' => '3',    'lab' => 'Peran Akses'],
+                    ['val' => 'PDF',  'lab' => 'Format Dokumen'],
+                    ['val' => '24/7', 'lab' => 'Akses Sistem'],
+                ] as $s)
+                <div class="stat-item">
+                    <div class="text-yellow-300 font-black text-lg leading-none">{{ $s['val'] }}</div>
+                    <div class="text-red-200/60 text-xs mt-0.5">{{ $s['lab'] }}</div>
+                </div>
+                @endforeach
+            </div>
+
+            {{-- Role chips --}}
+            <div class="flex flex-wrap gap-2">
+                @foreach([
+                    ['icon' => 'fas fa-crown',    'label' => 'Admin'],
+                    ['icon' => 'fas fa-user-tie', 'label' => 'Pegawai'],
+                    ['icon' => 'fas fa-star',     'label' => 'Pimpinan'],
+                ] as $r)
+                <span class="role-chip">
+                    <i class="{{ $r['icon'] }} text-yellow-400 text-xs"></i>
+                    {{ $r['label'] }}
+                </span>
+                @endforeach
+            </div>
+
+            <p class="text-red-200/40 text-xs pt-2 border-t border-white/10">
+                © {{ date('Y') }} Pemerintah Provinsi Lampung
+            </p>
+        </div>
     </div>
 
-    <div class="relative z-10 w-full max-w-md container-mobile sm:max-w-sm md:max-w-md lg:max-w-lg">
-        <form method="POST" action="{{ route('login.process') }}" class="glass-card rounded-2xl p-6 sm:p-8 w-full form-mobile">
+    {{-- ═══════════════════════════════════════════
+         PANEL KANAN — Form Login
+    ════════════════════════════════════════════ --}}
+    <div class="panel-kanan flex-1 flex flex-col justify-center px-10 py-12">
+
+        {{-- Header mobile (muncul di layar kecil saja) --}}
+        <div class="flex items-center gap-3 mb-8 lg:hidden justify-center">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow" style="background:var(--merah)">
+                <i class="fas fa-landmark text-yellow-300"></i>
+            </div>
+            <div>
+                <div class="font-black text-gray-800 text-lg">SIDORA</div>
+                <div class="text-xs text-gray-500">Pemerintah Provinsi Lampung</div>
+            </div>
+        </div>
+
+        {{-- Judul form --}}
+        <div class="mb-7">
+            <h2 class="text-2xl font-black text-gray-800">Masuk ke Sistem</h2>
+            <p class="text-gray-500 text-sm mt-1">Masukkan kredensial akun yang telah diberikan oleh administrator</p>
+            <div class="mt-3 h-0.5 w-10 rounded-full" style="background:var(--merah)"></div>
+        </div>
+
+        {{-- Flash messages --}}
+        @if (session('success'))
+        <div class="alert alert-ok mb-5">
+            <i class="fas fa-check-circle mt-0.5 flex-shrink-0"></i>
+            <span>{{ session('success') }}</span>
+        </div>
+        @endif
+
+        @if ($errors->any())
+        <div class="alert alert-err mb-5">
+            <i class="fas fa-exclamation-circle mt-0.5 flex-shrink-0"></i>
+            <span>{{ $errors->first() }}</span>
+        </div>
+        @endif
+
+        {{-- Form --}}
+        <form id="fLogin" method="POST" action="{{ route('login.process') }}" novalidate>
             @csrf
-            
-            <!-- Header -->
-            <div class="text-center mb-8">
-                <div class="w-16 h-16 mx-auto mb-4 bg-blue-800 rounded-full flex items-center justify-center">
-                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
+
+            {{-- Email --}}
+            <div class="mb-4">
+                <label for="email" class="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1.5">
+                    Alamat Email
+                </label>
+                <div class="field-wrap">
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value="{{ old('email') }}"
+                        required
+                        autocomplete="email"
+                        placeholder="email@lampungprov.go.id"
+                        class="field-input {{ $errors->has('email') ? 'err' : '' }}"
+                    >
+                    <i class="fas fa-envelope fi"></i>
                 </div>
-                <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-2 title-mobile">
-                    Sistem Surat Dinas
-                </h2>
-                <p class="text-gray-600 text-sm sm:text-base">Silakan masuk ke akun Anda</p>
             </div>
 
-            <!-- Error Messages -->
-            @if ($errors->any())
-                <div class="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-lg mb-6">
-                    <div class="flex items-center">
-                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                        </svg>
-                        {{ $errors->first() }}
-                    </div>
+            {{-- Password --}}
+            <div class="mb-5">
+                <div class="flex items-center justify-between mb-1.5">
+                    <label for="password" class="block text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                        Kata Sandi
+                    </label>
+                    <a href="{{ route('reset.password.form') }}"
+                       class="text-xs font-medium hover:underline"
+                       style="color:var(--merah)">
+                        Lupa kata sandi?
+                    </a>
                 </div>
-            @endif
-
-            <!-- Email Input -->
-            <div class="input-group">
-                <input 
-                    type="email" 
-                    name="email" 
-                    id="email" 
-                    required 
-                    placeholder=" " 
-                    autocomplete="email"
-                    class="input-field w-full px-4 py-3 sm:py-4 border-2 border-gray-200 rounded-xl text-gray-700 leading-tight focus:outline-none focus:border-blue-800 focus:ring-0 transition-all duration-300"
-                >
-                <label for="email" class="input-label">Email Address</label>
+                <div class="field-wrap">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        required
+                        autocomplete="current-password"
+                        placeholder="••••••••"
+                        class="field-input {{ $errors->has('password') ? 'err' : '' }}"
+                    >
+                    <i class="fas fa-lock fi"></i>
+                    <button type="button" class="toggle-eye" id="togglePw" aria-label="Tampilkan/sembunyikan kata sandi">
+                        <i class="fas fa-eye text-sm" id="eyeIcon"></i>
+                    </button>
+                </div>
             </div>
 
-            <!-- Password Input -->
-            <div class="input-group">
-                <input 
-                    type="password" 
-                    name="password" 
-                    id="password" 
-                    required 
-                    placeholder=" "
-                    autocomplete="current-password"
-                    class="input-field w-full px-4 py-3 sm:py-4 border-2 border-gray-200 rounded-xl text-gray-700 leading-tight focus:outline-none focus:border-blue-800 focus:ring-0 transition-all duration-300"
-                >
-                <label for="password" class="input-label">Password</label>
-            </div>
-
-            <!-- Login Button -->
-            <button 
-                id="loginBtn" 
-                type="submit" 
-                class="btn-primary w-full text-white font-semibold py-3 sm:py-4 px-6 rounded-xl focus:outline-none transition-all duration-300 mb-6"
-            >
-                <span id="loginText">Masuk ke Sistem</span>
-                <span id="loadingSpinner" class="hidden ml-2 inline-block spinner"></span>
+            {{-- Tombol Masuk --}}
+            <button type="submit" id="btnMasuk"
+                class="btn-masuk w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2">
+                <span id="btnLabel">
+                    <i class="fas fa-sign-in-alt mr-1"></i>
+                    Masuk ke Sistem
+                </span>
+                <span id="btnSpinner" class="spinner-ring hidden"></span>
             </button>
-
-            <!-- Footer Links -->
-            <div class="text-center space-y-4">
-                <a 
-                    href="{{ route('reset.password.form') }}" 
-                    class="inline-block text-sm text-blue-800 hover:text-blue-900 hover:underline transition-colors duration-300"
-                >
-                    <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
-                    </svg>
-                    Lupa Password?
-                </a>
-                
-                <div class="pt-4 border-t border-gray-200">
-                    <p class="text-xs text-gray-500">
-                        © 2024 Sistem Surat Dinas. Semua hak dilindungi.
-                    </p>
-                </div>
-            </div>
         </form>
+
+        {{-- Divider --}}
+        <div class="relative flex items-center my-7">
+            <div class="flex-1 border-t border-gray-200"></div>
+            <span class="mx-3 text-xs text-gray-400 font-medium">Informasi Akses</span>
+            <div class="flex-1 border-t border-gray-200"></div>
+        </div>
+
+        {{-- Info box --}}
+        <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800 space-y-1.5">
+            <div class="flex items-center gap-2 font-semibold mb-2 text-amber-900">
+                <i class="fas fa-circle-info"></i>
+                Panduan Masuk
+            </div>
+            <div class="flex items-start gap-2">
+                <i class="fas fa-dot-circle text-amber-500 mt-0.5 flex-shrink-0 text-xs"></i>
+                <span>Akun hanya diberikan oleh <strong>Administrator</strong> sistem.</span>
+            </div>
+            <div class="flex items-start gap-2">
+                <i class="fas fa-dot-circle text-amber-500 mt-0.5 flex-shrink-0 text-xs"></i>
+                <span>Jika lupa kata sandi, gunakan tautan <strong>Lupa kata sandi</strong> di atas.</span>
+            </div>
+            <div class="flex items-start gap-2">
+                <i class="fas fa-dot-circle text-amber-500 mt-0.5 flex-shrink-0 text-xs"></i>
+                <span>Kesulitan akses? Hubungi admin IT dinas Anda.</span>
+            </div>
+        </div>
+
+        {{-- Footer --}}
+        <p class="text-center text-xs text-gray-400 mt-8">
+            © {{ date('Y') }} SIDORA — Sistem Informasi Dokumen Resmi
+            <br class="sm:hidden">
+            <span class="hidden sm:inline"> · </span>
+            Pemerintah Provinsi Lampung
+        </p>
     </div>
 
-    <script>
-        // Loading state management
-        document.addEventListener('DOMContentLoaded', function() {
-            const loginBtn = document.getElementById('loginBtn');
-            const loginText = document.getElementById('loginText');
-            const loadingSpinner = document.getElementById('loadingSpinner');
-            const form = loginBtn.closest('form');
-            
-            // Handle form submission
-            form.addEventListener('submit', function(e) {
-                // Disable button to prevent double submission
-                loginBtn.disabled = true;
-                loginBtn.classList.add('opacity-75', 'cursor-not-allowed');
-                
-                // Update text and show spinner
-                loginText.textContent = 'Memproses...';
-                loadingSpinner.classList.remove('hidden');
-                
-                // Re-enable after timeout as fallback
-                setTimeout(function() {
-                    if (loginBtn.disabled) {
-                        loginBtn.disabled = false;
-                        loginBtn.classList.remove('opacity-75', 'cursor-not-allowed');
-                        loginText.textContent = 'Masuk ke Sistem';
-                        loadingSpinner.classList.add('hidden');
-                    }
-                }, 10000); // 10 seconds timeout
-            });
-            
-            // Auto-focus on first input if no errors
-            const errorMessages = document.querySelector('.error-message');
-            if (!errorMessages) {
-                document.getElementById('email').focus();
-            }
-            
-            // Input validation feedback
-            const inputs = document.querySelectorAll('.input-field');
-            inputs.forEach(input => {
-                input.addEventListener('blur', function() {
-                    if (this.validity.valid) {
-                        this.classList.remove('border-red-500');
-                        this.classList.add('border-green-500');
-                    } else {
-                        this.classList.remove('border-green-500');
-                        this.classList.add('border-red-500');
-                    }
-                });
-                
-                input.addEventListener('input', function() {
-                    this.classList.remove('border-red-500', 'border-green-500');
-                });
-            });
-        });
-        
-        // Keyboard navigation
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter' && document.activeElement.tagName !== 'BUTTON') {
-                const inputs = Array.from(document.querySelectorAll('.input-field'));
-                const currentIndex = inputs.indexOf(document.activeElement);
-                
-                if (currentIndex !== -1 && currentIndex < inputs.length - 1) {
-                    e.preventDefault();
-                    inputs[currentIndex + 1].focus();
-                }
-            }
-        });
-    </script>
+</div>{{-- end card --}}
+
+<script>
+    // Toggle show/hide password
+    document.getElementById('togglePw').addEventListener('click', function () {
+        const pwd  = document.getElementById('password');
+        const icon = document.getElementById('eyeIcon');
+        const show = pwd.type === 'password';
+        pwd.type   = show ? 'text' : 'password';
+        icon.classList.toggle('fa-eye',      !show);
+        icon.classList.toggle('fa-eye-slash', show);
+    });
+
+    // Loading state saat submit
+    document.getElementById('fLogin').addEventListener('submit', function () {
+        const btn     = document.getElementById('btnMasuk');
+        const label   = document.getElementById('btnLabel');
+        const spinner = document.getElementById('btnSpinner');
+        btn.disabled  = true;
+        label.classList.add('hidden');
+        spinner.classList.remove('hidden');
+        // Fallback jika redirect gagal
+        setTimeout(() => {
+            btn.disabled = false;
+            label.classList.remove('hidden');
+            spinner.classList.add('hidden');
+        }, 12000);
+    });
+
+    // Auto-focus field email jika kosong
+    window.addEventListener('load', () => {
+        const e = document.getElementById('email');
+        if (!e.value) e.focus();
+    });
+</script>
 </body>
 </html>

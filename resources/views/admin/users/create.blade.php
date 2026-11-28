@@ -216,7 +216,7 @@
                 </div>
             </div>
 
-            <div class="max-w-md">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                     <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
                         Password <span class="text-red-500">*</span>
@@ -226,8 +226,10 @@
                                name="password" 
                                id="password" 
                                required
+                               minlength="8"
+                               autocomplete="new-password"
                                class="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 @error('password') border-red-500 @enderror"
-                               placeholder="Masukkan password">
+                               placeholder="Minimal 8 karakter">
                         <button type="button" 
                                 @click="showPassword = !showPassword"
                                 class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
@@ -235,9 +237,39 @@
                         </button>
                     </div>
                     <p class="text-gray-500 text-xs mt-1">
-                        Password minimal 6 karakter
+                        Password minimal 8 karakter
                     </p>
                     @error('password')
+                        <p class="text-red-500 text-sm mt-1 flex items-center gap-1">
+                            <i class="fas fa-exclamation-circle"></i>
+                            {{ $message }}
+                        </p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">
+                        Konfirmasi Password <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <input :type="showConfirmPassword ? 'text' : 'password'" 
+                               name="password_confirmation" 
+                               id="password_confirmation" 
+                               required
+                               minlength="8"
+                               autocomplete="new-password"
+                               class="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 @error('password_confirmation') border-red-500 @enderror"
+                               placeholder="Ulangi password di atas">
+                        <button type="button" 
+                                @click="showConfirmPassword = !showConfirmPassword"
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
+                            <i class="fas" :class="showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+                        </button>
+                    </div>
+                    <p class="text-gray-500 text-xs mt-1">
+                        Harus sama dengan password yang dimasukkan
+                    </p>
+                    @error('password_confirmation')
                         <p class="text-red-500 text-sm mt-1 flex items-center gap-1">
                             <i class="fas fa-exclamation-circle"></i>
                             {{ $message }}
@@ -331,6 +363,7 @@ function userForm() {
         selectedBagian: '{{ old('bagian', '') }}',
         selectedPosition: '{{ old('position', '') }}',
         showPassword: false,
+        showConfirmPassword: false,
         currentBagianOptions: [],
 
         init() {
