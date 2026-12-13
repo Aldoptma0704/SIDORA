@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -74,7 +75,7 @@ return new class extends Migration
      */
     private function hasIndex(string $table, string $indexName): bool
     {
-        $indexes = \DB::select("SHOW INDEX FROM `{$table}` WHERE Key_name = ?", [$indexName]);
+        $indexes = DB::select("SHOW INDEX FROM `{$table}` WHERE Key_name = ?", [$indexName]);
 
         return count($indexes) > 0;
     }
@@ -84,7 +85,7 @@ return new class extends Migration
      */
     private function hasForeignKey(string $table, string $fkName): bool
     {
-        $fks = \DB::select(
+        $fks = DB::select(
             "SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS
              WHERE TABLE_SCHEMA = DATABASE()
              AND TABLE_NAME = ?
