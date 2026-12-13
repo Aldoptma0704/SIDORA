@@ -6,7 +6,7 @@ use App\Models\Surat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-class dashboardcontroller extends Controller
+class DashboardController extends Controller
 {
     public function index()
     {
