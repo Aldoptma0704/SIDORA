@@ -249,6 +249,10 @@ class SuratController extends Controller
 
         $surat = Surat::findOrFail($id);
 
+        if ($surat->status !== 'disetujui') {
+            return back()->withErrors(['nomor_surat' => 'Nomor hanya dapat dibuat untuk surat yang sudah disetujui.']);
+        }
+
         $kodeKlasifikasi = trim($request->kode_klasifikasi);
         // Pastikan nomor urut minimal 4 digit (misal: 0001)
         $nomorUrutRaw    = trim($request->nomor_urut);
@@ -258,6 +262,14 @@ class SuratController extends Controller
         $tahun           = trim($request->tahun);
 
         $nomorSurat = "{$kodeKlasifikasi}/{$nomorUrut}/{$kodeUnit}/{$bulan}/{$tahun}";
+
+        $kembar = Surat::where('nomor_surat', $nomorSurat)
+            ->where('id', '!=', $surat->id)
+            ->exists();
+
+        if ($kembar) {
+            return back()->withErrors(['nomor_urut' => "Nomor {$nomorSurat} sudah dipakai surat lain."])->withInput();
+        }
 
         $surat->nomor_surat = $nomorSurat;
         $surat->save();

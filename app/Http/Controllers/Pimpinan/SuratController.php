@@ -15,10 +15,6 @@ use Mews\Purifier\Facades\Purifier;
 
 class SuratController extends Controller
 {
-    /**
-     * Helper: ambil daftar pimpinan yang bisa jadi tujuan disposisi berikutnya
-     * (Kabid, Sekretariat, Kadis) — bukan pegawai seksi biasa
-     */
     private function getPimpinanDisposisiList($excludeUserId = null)
     {
         $query = User::where('role', 'pimpinan');
@@ -40,6 +36,43 @@ class SuratController extends Controller
             }
             return 'Kepala Bidang / Kepala Staf';
         });
+    }
+
+    private function ambilTandaTanganGiliranSaya(Surat $surat, User $user): SuratPenandatangan
+    {
+        if ($surat->status !== 'menunggu') {
+            abort(403, 'Akses ditolak. Surat ini tidak sedang menunggu persetujuan.');
+        }
+
+        $pending = $surat->penandatangans
+            ->where('peran', '!=', 'pembuat')
+            ->where('status', 'menunggu')
+            ->sortBy('urutan')
+            ->values();
+
+        $giliran = $pending->first();
+        $myTtd   = $pending->where('user_id', $user->id)->first();
+
+        // Cadangan: bila user_id penandatangan belum terisi, cocokkan lewat jabatan/bagian.
+        // Hanya untuk baris yang user_id-nya kosong, supaya tanda tangan pejabat lain tidak bisa diambil alih.
+        if (!$myTtd) {
+            $myBagian = strtolower($user->bagian ?? '');
+            $myPos    = strtolower($user->position ?? '');
+
+            $myTtd = $pending->first(function ($ttd) use ($myBagian, $myPos) {
+                $ttdJab = strtolower($ttd->jabatan ?? '');
+                return $ttd->user_id === null && $ttdJab && (
+                    ($myPos && (str_contains($ttdJab, $myPos) || str_contains($myPos, $ttdJab))) ||
+                    ($myBagian && str_contains($ttdJab, $myBagian))
+                );
+            });
+        }
+
+        if (!$myTtd || !$giliran || $myTtd->isNot($giliran)) {
+            abort(403, 'Akses ditolak. Surat ini sedang tidak menunggu tindakan dari Anda.');
+        }
+
+        return $myTtd;
     }
 
     public function index()
@@ -96,42 +129,7 @@ class SuratController extends Controller
         $surat = Surat::with('penandatangans')->findOrFail($id);
         $user = auth()->user();
 
-        // Validasi: hanya pimpinan yang sedang dituju yang dapat menyetujui
-        $isMyTurn = ($surat->disposisi_user_id == $user->id) ||
-                    ($surat->penandatangans->where('user_id', $user->id)->where('status', 'menunggu')->isNotEmpty());
-
-        if (!$isMyTurn && $surat->disposisi_user_id !== null) {
-            abort(403, 'Akses ditolak. Surat ini sedang tidak menunggu persetujuan dari Anda.');
-        }
-
-        // 1. Update SuratPenandatangan pimpinan saat ini
-        $myTtd = $surat->penandatangans
-            ->where('user_id', $user->id)
-            ->where('status', 'menunggu')
-            ->first();
-
-        // Fallback jika user_id belum terisi di ttd (cocokkan berdasarkan nama/jabatan/bagian)
-        if (!$myTtd) {
-            $myBagian = strtolower($user->bagian ?? '');
-            $myPos    = strtolower($user->position ?? '');
-
-            $myTtd = $surat->penandatangans
-                ->where('peran', '!=', 'pembuat')
-                ->where('status', 'menunggu')
-                ->filter(function($ttd) use ($myBagian, $myPos) {
-                    $ttdJab = strtolower($ttd->jabatan ?? '');
-                    return $ttdJab && (
-                        ($myPos && (str_contains($ttdJab, $myPos) || str_contains($myPos, $ttdJab))) ||
-                        ($myBagian && str_contains($ttdJab, $myBagian))
-                    );
-                })
-                ->sortBy('urutan')
-                ->first();
-        }
-
-        if (!$myTtd) {
-            abort(403, 'Akses ditolak. Anda tidak terdaftar sebagai penandatangan surat ini.');
-        }
+        $myTtd = $this->ambilTandaTanganGiliranSaya($surat, $user);
 
         $myTtd->user_id = $user->id;
         $myTtd->status = 'ditandatangani';
@@ -256,44 +254,12 @@ class SuratController extends Controller
         $surat = Surat::with('penandatangans')->findOrFail($id);
         $user = auth()->user();
 
-        // Validasi: hanya pimpinan yang sedang dituju yang dapat menolak surat
-        $isMyTurn = ($surat->disposisi_user_id == $user->id) ||
-                    ($surat->penandatangans->where('user_id', $user->id)->where('status', 'menunggu')->isNotEmpty());
+        $myTtd = $this->ambilTandaTanganGiliranSaya($surat, $user);
 
-        if (!$isMyTurn && $surat->disposisi_user_id !== null) {
-            abort(403, 'Akses ditolak. Surat ini sedang tidak menunggu tindakan dari Anda.');
-        }
-
-        // Tandai ttd pimpinan saat ini sebagai ditolak
-        $myTtd = $surat->penandatangans
-            ->where('user_id', $user->id)
-            ->where('status', 'menunggu')
-            ->first();
-
-        if (!$myTtd) {
-            $myBagian = strtolower($user->bagian ?? '');
-            $myPos    = strtolower($user->position ?? '');
-
-            $myTtd = $surat->penandatangans
-                ->where('peran', '!=', 'pembuat')
-                ->where('status', 'menunggu')
-                ->filter(function($ttd) use ($myBagian, $myPos) {
-                    $ttdJab = strtolower($ttd->jabatan ?? '');
-                    return $ttdJab && (
-                        ($myPos && (str_contains($ttdJab, $myPos) || str_contains($myPos, $ttdJab))) ||
-                        ($myBagian && str_contains($ttdJab, $myBagian))
-                    );
-                })
-                ->sortBy('urutan')
-                ->first();
-        }
-
-        if ($myTtd) {
-            $myTtd->user_id = $user->id;
-            $myTtd->status = 'ditolak';
-            $myTtd->catatan = $request->alasan_penolakan;
-            $myTtd->save();
-        }
+        $myTtd->user_id = $user->id;
+        $myTtd->status = 'ditolak';
+        $myTtd->catatan = $request->alasan_penolakan;
+        $myTtd->save();
 
         $surat->status = 'ditolak';
         $surat->alasan_penolakan = $request->alasan_penolakan;
@@ -804,6 +770,8 @@ class SuratController extends Controller
             'tujuan' => 'nullable|string|max:255',
             'isi' => 'required|string',
         ]);
+
+        $validatedData['isi'] = Purifier::clean($validatedData['isi']);
 
         $surat->update($validatedData);
 

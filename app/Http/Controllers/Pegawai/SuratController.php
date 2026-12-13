@@ -224,12 +224,21 @@ class SuratController extends Controller
     public function preview($id)
     {
         $surat = Surat::with(['penandatangans.user', 'user', 'pengirim'])->findOrFail($id);
+
+        abort_unless(
+            $surat->user_id == auth()->id() || $surat->disposisi_user_id == auth()->id(),
+            403,
+            'Akses ditolak.'
+        );
+
         return view('pegawai.surat.preview_surat', compact('surat'));
     }
 
     public function edit($id)
     {
         $surat = Surat::with('penandatangans')->findOrFail($id);
+        abort_if($surat->user_id != auth()->id(), 403, 'Akses ditolak.');
+        abort_if(in_array($surat->status, ['menunggu', 'disetujui']), 403, 'Surat ini tidak dapat diedit.');
         $pimpinanUsers = User::where('role', 'pimpinan')->get();
         return view('pegawai.surat.edit', compact('surat', 'pimpinanUsers'));
     }
@@ -244,6 +253,9 @@ class SuratController extends Controller
     public function update(Request $request, $id)
     {
         $surat = Surat::findOrFail($id);
+        abort_if($surat->user_id != auth()->id(), 403, 'Akses ditolak.');
+        abort_if(in_array($surat->status, ['menunggu', 'disetujui']), 403, 'Surat ini tidak dapat diedit.');
+
         $jenis = $request->jenis;
 
         $validatedData = $request->validate([
@@ -403,12 +415,22 @@ class SuratController extends Controller
             }
         }
 
+        // Isi surat berubah, jadi semua pimpinan perlu menilai ulang.
+        $surat->penandatangans()
+            ->where('peran', '!=', 'pembuat')
+            ->update(['status' => 'menunggu', 'signed_at' => null, 'catatan' => null]);
+
         return redirect()->route('pegawai.surat.preview', $surat->id)->with('success', 'Surat berhasil diperbarui!');
     }
 
     public function download($id)
     {
         $surat = Surat::with('penandatangans')->findOrFail($id);
+        abort_unless(
+            $surat->user_id == auth()->id() || $surat->disposisi_user_id == auth()->id(),
+            403,
+            'Akses ditolak.'
+        );
         
         $safeFileName = str_replace('/', '-', $surat->nomor_surat);
         
@@ -612,7 +634,6 @@ class SuratController extends Controller
     {
         $surat = Surat::findOrFail($id);
 
-        // Pastikan hanya pemilik surat yang bisa update via API (cegah IDOR)
         if ($surat->user_id !== auth()->id()) {
             return response()->json(['error' => 'Akses ditolak.'], 403);
         }
@@ -622,6 +643,10 @@ class SuratController extends Controller
             'tujuan' => ['nullable', 'string', 'max:500'],
             'isi'    => ['nullable', 'string', 'max:50000'],
         ]);
+
+        if (isset($validated['isi'])) {
+            $validated['isi'] = Purifier::clean($validated['isi']);
+        }
 
         $surat->update($validated);
 

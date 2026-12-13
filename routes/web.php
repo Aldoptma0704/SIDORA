@@ -33,7 +33,7 @@ Route::get('/home', function () {
     if (auth()->check()) {
         return redirect('/' . auth()->user()->role . '/dashboard');
     }
-    return redirect()->route('landing');
+    return redirect()->route('login');  
 })->name('home');
 
 // ===============================================================
@@ -69,9 +69,9 @@ Route::middleware(['auth', 'role:admin'])
     ->group(function () {
 
     Route::get('/dashboard', [UserController::class, 'dashboard'])->name('dashboard');
-    Route::resource('/users', UserController::class);
     Route::match(['delete', 'post'], '/users/bulk-destroy', [UserController::class, 'bulkDestroy'])
         ->name('users.bulk-destroy');
+    Route::resource('/users', UserController::class);
     Route::get('/laporan-surat', [UserController::class, 'laporan'])->name('laporan');
 
     // Surat Masuk dari Instansi Luar
