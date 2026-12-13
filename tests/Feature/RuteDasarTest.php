@@ -66,17 +66,17 @@ class RuteDasarTest extends TestCase
     public static function pathBerbahaya(): array
     {
         return [
-            'traversal ke .env'      => ['..%2F.env'],
-            'traversal ganda'        => ['..%2F..%2Fconfig%2Fapp.php'],
+            'traversal ke .env' => ['..%2F.env'],
+            'traversal ganda' => ['..%2F..%2Fconfig%2Fapp.php'],
             'traversal dengan folder' => ['signatures%2F..%2F..%2F..%2F.env'],
-            'null byte'              => ['file.txt%00.php'],
+            'null byte' => ['file.txt%00.php'],
         ];
     }
 
     #[DataProvider('pathBerbahaya')]
     public function test_rute_storage_menolak_path_berbahaya(string $path): void
     {
-        $status = $this->get('/storage/' . $path)->status();
+        $status = $this->get('/storage/'.$path)->status();
 
         $this->assertContains($status, [403, 404]);
     }
@@ -84,10 +84,10 @@ class RuteDasarTest extends TestCase
     public function test_rute_storage_melayani_file_yang_ada(): void
     {
         $user = User::factory()->create();
-        $dir  = storage_path('app/public/_phpunit');
+        $dir = storage_path('app/public/_phpunit');
 
         File::ensureDirectoryExists($dir);
-        file_put_contents($dir . '/halo.txt', 'halo');
+        file_put_contents($dir.'/halo.txt', 'halo');
 
         try {
             $this->actingAs($user)->get('/storage/_phpunit/halo.txt')->assertOk();

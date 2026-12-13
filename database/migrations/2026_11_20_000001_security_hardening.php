@@ -21,15 +21,15 @@ return new class extends Migration
         // Index mencegah full-table-scan yang bisa memperlambat sistem jika ada banyak request serentak
         Schema::table('surats', function (Blueprint $table) {
             // Index untuk query filter berdasarkan status surat (pending/disetujui/ditolak)
-            if (!$this->hasIndex('surats', 'surats_status_index')) {
+            if (! $this->hasIndex('surats', 'surats_status_index')) {
                 $table->index('status', 'surats_status_index');
             }
             // Index untuk query filter berdasarkan jenis surat (masuk/keluar)
-            if (!$this->hasIndex('surats', 'surats_jenis_index')) {
+            if (! $this->hasIndex('surats', 'surats_jenis_index')) {
                 $table->index('jenis', 'surats_jenis_index');
             }
             // Index untuk query disposisi — sering diquery di dashboard pimpinan
-            if (!$this->hasIndex('surats', 'surats_disposisi_user_id_index')) {
+            if (! $this->hasIndex('surats', 'surats_disposisi_user_id_index')) {
                 $table->index('disposisi_user_id', 'surats_disposisi_user_id_index');
             }
         });
@@ -39,14 +39,14 @@ return new class extends Migration
         // Dengan FK: database secara otomatis menolak record yang merujuk surat/user yang tidak ada
         Schema::table('disposis', function (Blueprint $table) {
             // Cek apakah FK sudah ada sebelum menambahkan (agar migration aman dijalankan ulang)
-            if (!$this->hasForeignKey('disposis', 'disposis_surat_id_foreign')) {
+            if (! $this->hasForeignKey('disposis', 'disposis_surat_id_foreign')) {
                 $table->foreign('surat_id')
                     ->references('id')
                     ->on('surats')
                     ->onDelete('cascade');   // Hapus disposisi jika suratnya dihapus
             }
 
-            if (!$this->hasForeignKey('disposis', 'disposis_pimpinan_id_foreign')) {
+            if (! $this->hasForeignKey('disposis', 'disposis_pimpinan_id_foreign')) {
                 $table->foreign('pimpinan_id')
                     ->references('id')
                     ->on('users')
@@ -75,6 +75,7 @@ return new class extends Migration
     private function hasIndex(string $table, string $indexName): bool
     {
         $indexes = \DB::select("SHOW INDEX FROM `{$table}` WHERE Key_name = ?", [$indexName]);
+
         return count($indexes) > 0;
     }
 
@@ -91,6 +92,7 @@ return new class extends Migration
              AND CONSTRAINT_NAME = ?",
             [$table, $fkName]
         );
+
         return count($fks) > 0;
     }
 };

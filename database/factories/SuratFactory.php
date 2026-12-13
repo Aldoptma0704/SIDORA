@@ -13,17 +13,17 @@ class SuratFactory extends Factory
     public function definition()
     {
         return [
-            'judul'    => $this->faker->sentence,
-            'isi'      => $this->faker->paragraph,
-            'user_id'  => User::factory(),
-            'jenis'    => 'keluar',
+            'judul' => $this->faker->sentence,
+            'isi' => $this->faker->paragraph,
+            'user_id' => User::factory(),
+            'jenis' => 'keluar',
             // 'status' tidak ada di $fillable model, tetapi factory mengisinya
             // dalam mode unguarded sehingga nilai ini tetap tersimpan.
-            'status'   => 'draft',
+            'status' => 'draft',
             // Nilai 'sifat' mengikuti validasi di Admin\SuratController (Biasa/Segera/Rahasia/Sangat Rahasia).
-            'sifat'    => 'Biasa',
+            'sifat' => 'Biasa',
             'lampiran' => '-',
-            'tujuan'   => 'Kepala Dinas',
+            'tujuan' => 'Kepala Dinas',
             // Bila muncul error "Field 'xxx' doesn't have a default value",
             // tambahkan kolom itu di sini (cek migrasi tabel surats).
         ];

@@ -3,14 +3,13 @@
 namespace App\Http\Controllers\Pegawai;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Surat;
 use App\Models\SuratPenandatangan;
 use App\Models\User;
-use Mews\Purifier\Facades\Purifier;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Storage;
+use Mews\Purifier\Facades\Purifier;
 
 class SuratController extends Controller
 {
@@ -23,27 +22,27 @@ class SuratController extends Controller
 
         if ($jenis === 'masuk') {
             // Halaman Surat Masuk: Tampilkan surat yang didisposisikan ke user ini ATAU surat masuk yang diunggah oleh user ini
-            $query->where(function($q) use ($userId) {
+            $query->where(function ($q) use ($userId) {
                 $q->where('disposisi_user_id', $userId)
-                  ->orWhere(function($subq) use ($userId) {
-                      $subq->where('user_id', $userId)
-                           ->where('jenis', 'masuk');
-                  });
+                    ->orWhere(function ($subq) use ($userId) {
+                        $subq->where('user_id', $userId)
+                            ->where('jenis', 'masuk');
+                    });
             });
 
         } elseif ($jenis === 'keluar') {
             // Halaman Surat Keluar: Tampilkan surat keluar dengan status draft, disetujui, dan ditolak
             $query->where('user_id', $userId)
-                  ->whereIn('jenis', ['keluar', 'keluar_full'])
-                  ->whereIn('status', ['draft', 'disetujui', 'ditolak']);
+                ->whereIn('jenis', ['keluar', 'keluar_full'])
+                ->whereIn('status', ['draft', 'disetujui', 'ditolak']);
 
         } else { // Halaman "Semua Surat"
             // Tampilkan surat keluar user (draft, disetujui, ditolak) ATAU surat masuk untuk user ini
             $query->where(function ($q) use ($userId) {
-                $q->where(function($sub) use ($userId) {
+                $q->where(function ($sub) use ($userId) {
                     $sub->where('user_id', $userId)
                         ->whereIn('status', ['draft', 'disetujui', 'ditolak']);
-                })->orWhere(function($sub) use ($userId) {
+                })->orWhere(function ($sub) use ($userId) {
                     $sub->where('disposisi_user_id', $userId);
                 });
             });
@@ -53,20 +52,20 @@ class SuratController extends Controller
 
         // Hitung total untuk badge counter pada tab navigation
         $countSemua = Surat::where(function ($q) use ($userId) {
-            $q->where(function($sub) use ($userId) {
+            $q->where(function ($sub) use ($userId) {
                 $sub->where('user_id', $userId)
                     ->whereIn('status', ['draft', 'disetujui', 'ditolak']);
-            })->orWhere(function($sub) use ($userId) {
+            })->orWhere(function ($sub) use ($userId) {
                 $sub->where('disposisi_user_id', $userId);
             });
         })->count();
 
-        $countMasuk = Surat::where(function($q) use ($userId) {
+        $countMasuk = Surat::where(function ($q) use ($userId) {
             $q->where('disposisi_user_id', $userId)
-              ->orWhere(function($subq) use ($userId) {
-                  $subq->where('user_id', $userId)
-                       ->where('jenis', 'masuk');
-              });
+                ->orWhere(function ($subq) use ($userId) {
+                    $subq->where('user_id', $userId)
+                        ->where('jenis', 'masuk');
+                });
         })->count();
 
         $countKeluar = Surat::where('user_id', $userId)
@@ -79,13 +78,14 @@ class SuratController extends Controller
             'jenis' => $jenis,
             'countSemua' => $countSemua,
             'countMasuk' => $countMasuk,
-            'countKeluar' => $countKeluar
+            'countKeluar' => $countKeluar,
         ]);
     }
 
     public function create()
     {
         $pimpinanUsers = User::where('role', 'pimpinan')->get();
+
         return view('pegawai.surat.create_surat', compact('pimpinanUsers'));
     }
 
@@ -127,15 +127,15 @@ class SuratController extends Controller
         }
         $validatedData = $request->validate($rules);
 
-        $surat = new Surat();
+        $surat = new Surat;
         $surat->user_id = auth()->id();
         $surat->fill($validatedData);
         $surat->isi = Purifier::clean($validatedData['isi']);
-        
+
         if ($request->input('jenis') === 'keluar_full') {
             $surat->nama_instansi = Purifier::clean($request->nama_instansi);
             $surat->alamat_instansi = Purifier::clean($request->alamat_instansi);
-            
+
             $telepon = Purifier::clean($request->kontak_instansi ?? '');
             $email = Purifier::clean($request->email_instansi ?? '');
             $website = Purifier::clean($request->website_instansi ?? '');
@@ -145,7 +145,7 @@ class SuratController extends Controller
                 $surat->email_instansi = $email;
                 $surat->website_instansi = $website;
             } else {
-                if (!empty($email) || !empty($website)) {
+                if (! empty($email) || ! empty($website)) {
                     $surat->kontak_instansi = json_encode([
                         'telepon' => $telepon,
                         'email' => $email,
@@ -164,24 +164,26 @@ class SuratController extends Controller
 
         // Sinkronisasi kolom penandatangan legacy
         $penandatanganList = $request->input('penandatangan', []);
-        if (!empty($penandatanganList)) {
+        if (! empty($penandatanganList)) {
             $primary = end($penandatanganList);
             $surat->penandatangan_jabatan = $primary['jabatan'] ?? ($request->penandatangan_jabatan ?? '-');
             $surat->penandatangan_nama = $primary['nama'] ?? ($request->penandatangan_nama ?? '-');
             $surat->penandatangan_nip = $primary['nip'] ?? ($request->penandatangan_nip ?? '-');
         }
-        
-        $surat->status = 'draft'; 
+
+        $surat->status = 'draft';
         $surat->save();
 
         // Simpan multiple penandatangan ke tabel relasi
-        if (!empty($penandatanganList)) {
+        if (! empty($penandatanganList)) {
             foreach ($penandatanganList as $index => $item) {
-                if (empty($item['nama']) && empty($item['jabatan'])) continue;
+                if (empty($item['nama']) && empty($item['jabatan'])) {
+                    continue;
+                }
                 $peran = ($item['peran'] ?? 'pimpinan') === 'pembuat' ? 'pembuat' : 'pimpinan';
-                $ttd = new SuratPenandatangan();
+                $ttd = new SuratPenandatangan;
                 $ttd->surat_id = $surat->id;
-                $ttd->user_id = !empty($item['user_id']) ? $item['user_id'] : ($peran === 'pembuat' ? auth()->id() : null);
+                $ttd->user_id = ! empty($item['user_id']) ? $item['user_id'] : ($peran === 'pembuat' ? auth()->id() : null);
                 $ttd->peran = $peran;
                 $ttd->urutan = $item['urutan'] ?? ($index + 1);
                 $ttd->jabatan = $item['jabatan'] ?? null;
@@ -199,7 +201,7 @@ class SuratController extends Controller
                         $ttd->tanda_tangan = $path;
                     } elseif (auth()->user()->signature) {
                         // Otomatis gunakan tanda tangan dari profil jika user tidak upload file baru
-                        $ttd->tanda_tangan = 'signatures/' . auth()->user()->signature;
+                        $ttd->tanda_tangan = 'signatures/'.auth()->user()->signature;
                     }
                 } else {
                     $ttd->status = 'menunggu';
@@ -214,7 +216,7 @@ class SuratController extends Controller
                 'jabatan' => $surat->penandatangan_jabatan,
                 'nama' => $surat->penandatangan_nama,
                 'nip' => $surat->penandatangan_nip,
-                'status' => 'menunggu'
+                'status' => 'menunggu',
             ]);
         }
 
@@ -240,13 +242,13 @@ class SuratController extends Controller
         abort_if($surat->user_id != auth()->id(), 403, 'Akses ditolak.');
         abort_if(in_array($surat->status, ['menunggu', 'disetujui']), 403, 'Surat ini tidak dapat diedit.');
         $pimpinanUsers = User::where('role', 'pimpinan')->get();
+
         return view('pegawai.surat.edit', compact('surat', 'pimpinanUsers'));
     }
 
     /**
      * Update the specified surat in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
@@ -279,7 +281,7 @@ class SuratController extends Controller
             'penandatangan_jabatan' => 'nullable|string|max:255',
             'penandatangan_nama' => 'nullable|string|max:255',
             'penandatangan_nip' => 'nullable|string|max:255',
-            
+
             'nama_instansi' => 'nullable|string',
             'alamat_instansi' => 'nullable|string',
             'kontak_instansi' => 'nullable|string',
@@ -302,7 +304,7 @@ class SuratController extends Controller
         if ($jenis == 'keluar_full') {
             $surat->nama_instansi = Purifier::clean($request->nama_instansi);
             $surat->alamat_instansi = Purifier::clean($request->alamat_instansi);
-            
+
             $telepon = Purifier::clean($request->kontak_instansi ?? '');
             $email = Purifier::clean($request->email_instansi ?? '');
             $website = Purifier::clean($request->website_instansi ?? '');
@@ -312,7 +314,7 @@ class SuratController extends Controller
                 $surat->email_instansi = $email;
                 $surat->website_instansi = $website;
             } else {
-                if (!empty($email) || !empty($website)) {
+                if (! empty($email) || ! empty($website)) {
                     $surat->kontak_instansi = json_encode([
                         'telepon' => $telepon,
                         'email' => $email,
@@ -322,7 +324,7 @@ class SuratController extends Controller
                     $surat->kontak_instansi = $telepon;
                 }
             }
-            
+
             // Handle file upload untuk logo jika ada
             if ($request->hasFile('logo_instansi_file')) {
                 $path = $request->file('logo_instansi_file')->store('logos', 'public');
@@ -344,7 +346,7 @@ class SuratController extends Controller
 
         // Sinkronisasi data penandatangan
         $penandatanganList = $request->input('penandatangan', []);
-        if (!empty($penandatanganList)) {
+        if (! empty($penandatanganList)) {
             $primary = end($penandatanganList);
             $surat->penandatangan_jabatan = $primary['jabatan'] ?? ($request->penandatangan_jabatan ?? '-');
             $surat->penandatangan_nama = $primary['nama'] ?? ($request->penandatangan_nama ?? '-');
@@ -357,13 +359,13 @@ class SuratController extends Controller
 
         $surat->save();
 
-        if (!empty($penandatanganList)) {
+        if (! empty($penandatanganList)) {
             $existingTtds = $surat->penandatangans->keyBy('id');
             $submittedIds = array_filter(array_column($penandatanganList, 'id'));
 
             // Hapus tanda tangan yang dibuang dari form
             foreach ($existingTtds as $oldId => $oldTtd) {
-                if (!in_array($oldId, $submittedIds)) {
+                if (! in_array($oldId, $submittedIds)) {
                     if ($oldTtd->tanda_tangan) {
                         Storage::disk('public')->delete($oldTtd->tanda_tangan);
                     }
@@ -372,13 +374,15 @@ class SuratController extends Controller
             }
 
             foreach ($penandatanganList as $index => $item) {
-                if (empty($item['nama']) && empty($item['jabatan'])) continue;
+                if (empty($item['nama']) && empty($item['jabatan'])) {
+                    continue;
+                }
                 $ttdId = $item['id'] ?? null;
-                $ttd = ($ttdId && isset($existingTtds[$ttdId])) ? $existingTtds[$ttdId] : new SuratPenandatangan();
+                $ttd = ($ttdId && isset($existingTtds[$ttdId])) ? $existingTtds[$ttdId] : new SuratPenandatangan;
 
                 $peran = ($item['peran'] ?? 'pimpinan') === 'pembuat' ? 'pembuat' : 'pimpinan';
                 $ttd->surat_id = $surat->id;
-                $ttd->user_id = !empty($item['user_id']) ? $item['user_id'] : ($peran === 'pembuat' ? auth()->id() : null);
+                $ttd->user_id = ! empty($item['user_id']) ? $item['user_id'] : ($peran === 'pembuat' ? auth()->id() : null);
                 $ttd->peran = $peran;
                 $ttd->urutan = $item['urutan'] ?? ($index + 1);
                 $ttd->jabatan = $item['jabatan'] ?? null;
@@ -388,26 +392,26 @@ class SuratController extends Controller
                 if ($peran === 'pembuat') {
                     $ttd->user_id = auth()->id();
                     $ttd->status = 'ditandatangani';
-                    if (!$ttd->signed_at) {
+                    if (! $ttd->signed_at) {
                         $ttd->signed_at = now();
                     }
                     if ($request->hasFile('file_ttd_pembuat')) {
-                        if ($ttd->tanda_tangan && !str_contains($ttd->tanda_tangan, auth()->user()->signature ?? '---')) {
+                        if ($ttd->tanda_tangan && ! str_contains($ttd->tanda_tangan, auth()->user()->signature ?? '---')) {
                             Storage::disk('public')->delete($ttd->tanda_tangan);
                         }
                         $path = $request->file('file_ttd_pembuat')->store('signatures', 'public');
                         $ttd->tanda_tangan = $path;
                     } elseif ($request->hasFile("penandatangan.{$index}.file_ttd")) {
-                        if ($ttd->tanda_tangan && !str_contains($ttd->tanda_tangan, auth()->user()->signature ?? '---')) {
+                        if ($ttd->tanda_tangan && ! str_contains($ttd->tanda_tangan, auth()->user()->signature ?? '---')) {
                             Storage::disk('public')->delete($ttd->tanda_tangan);
                         }
                         $path = $request->file("penandatangan.{$index}.file_ttd")->store('signatures', 'public');
                         $ttd->tanda_tangan = $path;
-                    } elseif (!$ttd->tanda_tangan && auth()->user()->signature) {
-                        $ttd->tanda_tangan = 'signatures/' . auth()->user()->signature;
+                    } elseif (! $ttd->tanda_tangan && auth()->user()->signature) {
+                        $ttd->tanda_tangan = 'signatures/'.auth()->user()->signature;
                     }
                 } else {
-                    if (!$ttd->exists) {
+                    if (! $ttd->exists) {
                         $ttd->status = 'menunggu';
                     }
                 }
@@ -431,33 +435,33 @@ class SuratController extends Controller
             403,
             'Akses ditolak.'
         );
-        
+
         $safeFileName = str_replace('/', '-', $surat->nomor_surat);
-        
+
         $pdf = \PDF::loadView('pegawai.surat.pdf_surat', compact('surat'))
-                     ->setPaper('A4', 'portrait');
-        
-        return $pdf->download('surat_' . $safeFileName . '.pdf');
+            ->setPaper('A4', 'portrait');
+
+        return $pdf->download('surat_'.$safeFileName.'.pdf');
     }
-    
+
     public function statusSurat(Request $request)
     {
         $userId = auth()->id();
 
         $query = Surat::where('user_id', $userId)
-                    ->where('status', '!=', 'draft')
-                    ->with(['penandatangans.user', 'user', 'pengirim']);
+            ->where('status', '!=', 'draft')
+            ->with(['penandatangans.user', 'user', 'pengirim']);
 
         if ($request->has('search') && $request->search != '') {
-            $query->where('judul', 'like', '%' . $request->search . '%');
+            $query->where('judul', 'like', '%'.$request->search.'%');
         }
 
         $surats = $query->latest()->get();
 
         $drafts = Surat::where('user_id', $userId)
-               ->where('status', 'draft')
-               ->latest()
-               ->get();
+            ->where('status', 'draft')
+            ->latest()
+            ->get();
 
         return view('pegawai.surat.status_surat', [
             'jumlahMenunggu' => Surat::where('user_id', $userId)->where('status', 'menunggu')->count(),
@@ -491,13 +495,14 @@ class SuratController extends Controller
 
             $surat->status = 'menunggu';
             if ($firstPendingPimpinan) {
-                if (!$firstPendingPimpinan->user_id && $firstPendingPimpinan->jabatan) {
+                if (! $firstPendingPimpinan->user_id && $firstPendingPimpinan->jabatan) {
                     $targetJab = strtolower($firstPendingPimpinan->jabatan);
                     $matchedUser = User::where('role', 'pimpinan')
                         ->get()
-                        ->first(function($u) use ($targetJab) {
+                        ->first(function ($u) use ($targetJab) {
                             $uPos = strtolower($u->position ?? '');
                             $uBag = strtolower($u->bagian ?? '');
+
                             return ($uPos && (str_contains($targetJab, $uPos) || str_contains($uPos, $targetJab))) ||
                                    ($uBag && str_contains($targetJab, $uBag));
                         });
@@ -535,38 +540,39 @@ class SuratController extends Controller
             Storage::disk('public')->delete($surat->file_path);
         }
         foreach ($surat->penandatangans as $ttd) {
-            if ($ttd->tanda_tangan && !str_contains($ttd->tanda_tangan, '_signature.')) {
+            if ($ttd->tanda_tangan && ! str_contains($ttd->tanda_tangan, '_signature.')) {
                 Storage::disk('public')->delete($ttd->tanda_tangan);
             }
         }
 
         $surat->delete();
+
         return redirect()->back()->with('success', 'Surat berhasil dihapus.');
     }
-    
+
     public function bulkDelete(Request $request)
     {
         $request->validate([
             'ids' => 'required|array',
             'ids.*' => 'exists:surats,id',
         ]);
-    
+
         $suratIds = $request->input('ids');
         $userId = auth()->id();
-    
+
         // hanya ambil surat milik user atau disposisi user dan status bukan 'menunggu'
-        $suratsToDelete = Surat::where(function($q) use ($userId) {
-                                   $q->where('user_id', $userId)
-                                     ->orWhere('disposisi_user_id', $userId);
-                               })
-                               ->whereIn('id', $suratIds)
-                               ->where('status', '!=', 'menunggu')
-                               ->get();
-    
+        $suratsToDelete = Surat::where(function ($q) use ($userId) {
+            $q->where('user_id', $userId)
+                ->orWhere('disposisi_user_id', $userId);
+        })
+            ->whereIn('id', $suratIds)
+            ->where('status', '!=', 'menunggu')
+            ->get();
+
         if ($suratsToDelete->isEmpty()) {
             return redirect()->back()->with('error', 'Tidak ada surat yang valid untuk dihapus.');
         }
-    
+
         foreach ($suratsToDelete as $surat) {
             // Hapus file terkait jika ada
             if ($surat->logo_instansi) {
@@ -576,15 +582,15 @@ class SuratController extends Controller
                 Storage::disk('public')->delete($surat->file_path);
             }
             foreach ($surat->penandatangans as $ttd) {
-                if ($ttd->tanda_tangan && !str_contains($ttd->tanda_tangan, '_signature.')) {
+                if ($ttd->tanda_tangan && ! str_contains($ttd->tanda_tangan, '_signature.')) {
                     Storage::disk('public')->delete($ttd->tanda_tangan);
                 }
             }
-        
+
             // Hapus record surat dari database
             $surat->delete();
         }
-    
+
         return redirect()->back()->with('success', 'Surat yang dipilih berhasil dihapus.');
     }
 
@@ -598,7 +604,7 @@ class SuratController extends Controller
         $file = $request->file('file_surat');
 
         // Validasi bahwa isi file benar-benar PDF (bukan file berbahaya dengan ekstensi .pdf palsu)
-        $finfo    = new \finfo(FILEINFO_MIME_TYPE);
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
         $mimeType = $finfo->file($file->getRealPath());
 
         if ($mimeType !== 'application/pdf') {
@@ -606,28 +612,29 @@ class SuratController extends Controller
         }
 
         // Gunakan nama file acak (UUID) agar tidak bisa diterka orang lain
-        $safeFileName = \Illuminate\Support\Str::uuid() . '.pdf';
-        $filePath     = $file->storeAs('surat_files', $safeFileName, 'public');
+        $safeFileName = \Illuminate\Support\Str::uuid().'.pdf';
+        $filePath = $file->storeAs('surat_files', $safeFileName, 'public');
 
         $inputJenis = $request->input('jenis');
-        $jenis      = in_array($inputJenis, ['masuk', 'keluar'], true) ? $inputJenis : 'masuk';
+        $jenis = in_array($inputJenis, ['masuk', 'keluar'], true) ? $inputJenis : 'masuk';
 
         // Judul diambil dari nama file asli, disanitasi (strip tag dan karakter aneh)
         $rawTitle = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-        $judul    = strip_tags(substr($rawTitle, 0, 255));
+        $judul = strip_tags(substr($rawTitle, 0, 255));
 
-        $surat           = new Surat();
-        $surat->user_id  = auth()->id();
-        $surat->jenis    = $jenis;
-        $surat->judul    = $judul ?: 'File PDF';
-        $surat->isi      = 'File PDF diunggah.';
+        $surat = new Surat;
+        $surat->user_id = auth()->id();
+        $surat->jenis = $jenis;
+        $surat->judul = $judul ?: 'File PDF';
+        $surat->isi = 'File PDF diunggah.';
         $surat->file_path = $filePath;
-        $surat->status   = $jenis === 'masuk' ? 'disetujui' : 'menunggu';
+        $surat->status = $jenis === 'masuk' ? 'disetujui' : 'menunggu';
         $surat->save();
 
         $redirectParams = $request->filled('jenis') ? ['jenis' => $request->input('jenis')] : [];
+
         return redirect()->route('pegawai.surat.index', $redirectParams)
-                         ->with('success', 'File surat PDF berhasil diunggah.');
+            ->with('success', 'File surat PDF berhasil diunggah.');
     }
 
     public function updateApi(Request $request, $id)
@@ -641,7 +648,7 @@ class SuratController extends Controller
         // Validasi input API
         $validated = $request->validate([
             'tujuan' => ['nullable', 'string', 'max:500'],
-            'isi'    => ['nullable', 'string', 'max:50000'],
+            'isi' => ['nullable', 'string', 'max:50000'],
         ]);
 
         if (isset($validated['isi'])) {
@@ -653,9 +660,7 @@ class SuratController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Surat berhasil diupdate',
-            'data'    => $surat->only(['id', 'judul', 'tujuan', 'status', 'updated_at']),
+            'data' => $surat->only(['id', 'judul', 'tujuan', 'status', 'updated_at']),
         ]);
     }
-
 }
-

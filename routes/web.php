@@ -1,13 +1,13 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\SuratController as AdminSuratController;
-use App\Http\Controllers\Pegawai\SuratController as PegawaiSuratController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Pegawai\PegawaiDashboardController;
+use App\Http\Controllers\Pegawai\SuratController as PegawaiSuratController;
 use App\Http\Controllers\Pimpinan\SuratController as PimpinanSuratController;
 use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |==========================================================================
@@ -24,16 +24,18 @@ use App\Http\Controllers\ProfileController;
 // ===============================================================
 Route::get('/', function () {
     if (auth()->check()) {
-        return redirect('/' . auth()->user()->role . '/dashboard');
+        return redirect('/'.auth()->user()->role.'/dashboard');
     }
+
     return redirect()->route('login');
 });
 
 Route::get('/home', function () {
     if (auth()->check()) {
-        return redirect('/' . auth()->user()->role . '/dashboard');
+        return redirect('/'.auth()->user()->role.'/dashboard');
     }
-    return redirect()->route('login');  
+
+    return redirect()->route('login');
 })->name('home');
 
 // ===============================================================
@@ -68,43 +70,43 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function () {
 
-    Route::get('/dashboard', [UserController::class, 'dashboard'])->name('dashboard');
-    Route::match(['delete', 'post'], '/users/bulk-destroy', [UserController::class, 'bulkDestroy'])
-        ->name('users.bulk-destroy');
-    Route::resource('/users', UserController::class);
-    Route::get('/laporan-surat', [UserController::class, 'laporan'])->name('laporan');
+        Route::get('/dashboard', [UserController::class, 'dashboard'])->name('dashboard');
+        Route::match(['delete', 'post'], '/users/bulk-destroy', [UserController::class, 'bulkDestroy'])
+            ->name('users.bulk-destroy');
+        Route::resource('/users', UserController::class);
+        Route::get('/laporan-surat', [UserController::class, 'laporan'])->name('laporan');
 
-    // Surat Masuk dari Instansi Luar
-    Route::get('/surat/masuk', [AdminSuratController::class, 'suratMasuk'])->name('surat.masuk');
-    Route::post('/surat/masuk', [AdminSuratController::class, 'storeSuratMasuk'])->name('surat.masuk.store');
-    Route::get('/surat/masuk/{id}', [AdminSuratController::class, 'lihatSuratMasuk'])
-        ->whereNumber('id')
-        ->name('surat.masuk.lihat');
-    Route::post('/surat/masuk/{id}/kirim', [AdminSuratController::class, 'kirimSuratMasuk'])
-        ->whereNumber('id')
-        ->name('surat.masuk.kirim');
-    Route::match(['delete', 'post'], '/surat/masuk/bulk-destroy', [AdminSuratController::class, 'bulkDestroySuratMasuk'])
-        ->name('surat.masuk.bulk-destroy');
-    Route::match(['delete', 'post'], '/surat/masuk/{id}', [AdminSuratController::class, 'destroySuratMasuk'])
-        ->whereNumber('id')
-        ->name('surat.masuk.destroy');
+        // Surat Masuk dari Instansi Luar
+        Route::get('/surat/masuk', [AdminSuratController::class, 'suratMasuk'])->name('surat.masuk');
+        Route::post('/surat/masuk', [AdminSuratController::class, 'storeSuratMasuk'])->name('surat.masuk.store');
+        Route::get('/surat/masuk/{id}', [AdminSuratController::class, 'lihatSuratMasuk'])
+            ->whereNumber('id')
+            ->name('surat.masuk.lihat');
+        Route::post('/surat/masuk/{id}/kirim', [AdminSuratController::class, 'kirimSuratMasuk'])
+            ->whereNumber('id')
+            ->name('surat.masuk.kirim');
+        Route::match(['delete', 'post'], '/surat/masuk/bulk-destroy', [AdminSuratController::class, 'bulkDestroySuratMasuk'])
+            ->name('surat.masuk.bulk-destroy');
+        Route::match(['delete', 'post'], '/surat/masuk/{id}', [AdminSuratController::class, 'destroySuratMasuk'])
+            ->whereNumber('id')
+            ->name('surat.masuk.destroy');
 
-    // Laporan & Surat dari Pimpinan
-    Route::get('/surat-dari-pimpinan', [AdminSuratController::class, 'index'])->name('surat.dari-pimpinan');
-    Route::get('/surat-dari-pimpinan/{id}', [AdminSuratController::class, 'lihat'])
-        ->whereNumber('id')
-        ->name('surat.dari-pimpinan.lihat');
-    Route::match(['delete', 'post'], '/surat/bulk-destroy', [AdminSuratController::class, 'bulkDestroySurat'])
-        ->name('surat.bulk-destroy');
-    Route::match(['delete', 'post'], '/surat/{id}', [AdminSuratController::class, 'destroySurat'])
-        ->whereNumber('id')
-        ->name('surat.destroy');
-    Route::post('/surat/{id}/generate-nomor', [AdminSuratController::class, 'generateNomor'])
-        ->whereNumber('id')
-        ->name('surat.generate-nomor');
-    Route::get('/surat/{surat}/download', [AdminSuratController::class, 'download'])
-        ->name('surat.download');
-});
+        // Laporan & Surat dari Pimpinan
+        Route::get('/surat-dari-pimpinan', [AdminSuratController::class, 'index'])->name('surat.dari-pimpinan');
+        Route::get('/surat-dari-pimpinan/{id}', [AdminSuratController::class, 'lihat'])
+            ->whereNumber('id')
+            ->name('surat.dari-pimpinan.lihat');
+        Route::match(['delete', 'post'], '/surat/bulk-destroy', [AdminSuratController::class, 'bulkDestroySurat'])
+            ->name('surat.bulk-destroy');
+        Route::match(['delete', 'post'], '/surat/{id}', [AdminSuratController::class, 'destroySurat'])
+            ->whereNumber('id')
+            ->name('surat.destroy');
+        Route::post('/surat/{id}/generate-nomor', [AdminSuratController::class, 'generateNomor'])
+            ->whereNumber('id')
+            ->name('surat.generate-nomor');
+        Route::get('/surat/{surat}/download', [AdminSuratController::class, 'download'])
+            ->name('surat.download');
+    });
 
 // ===============================================================
 // PEGAWAI — Hanya akun dengan role pegawai
@@ -114,31 +116,31 @@ Route::middleware(['auth', 'role:pegawai'])
     ->name('pegawai.')
     ->group(function () {
 
-    Route::get('/dashboard', [PegawaiDashboardController::class, 'index'])->name('dashboard');
-    Route::get('/status-surat', [PegawaiSuratController::class, 'statusSurat'])->name('surat.status');
-    Route::get('/surat', [PegawaiSuratController::class, 'index'])->name('surat.index');
-    Route::get('/surat/create', [PegawaiSuratController::class, 'create'])->name('surat.create');
-    Route::post('/surat', [PegawaiSuratController::class, 'store'])->name('surat.store');
-    Route::post('/surat/ajukan', [PegawaiSuratController::class, 'ajukan'])->name('surat.ajukan');
-    Route::post('/surat/upload-pdf', [PegawaiSuratController::class, 'uploadPdf'])->name('surat.upload-pdf');
-    Route::match(['delete', 'post'], '/surat/bulk-delete', [PegawaiSuratController::class, 'bulkDelete'])
-        ->name('surat.bulk-delete');
-    Route::get('/surat/{id}/preview', [PegawaiSuratController::class, 'preview'])
-        ->whereNumber('id')
-        ->name('surat.preview');
-    Route::get('/surat/{id}/download', [PegawaiSuratController::class, 'download'])
-        ->whereNumber('id')
-        ->name('surat.download');
-    Route::get('/surat/{id}/edit', [PegawaiSuratController::class, 'edit'])
-        ->whereNumber('id')
-        ->name('surat.edit');
-    Route::put('/surat/{id}', [PegawaiSuratController::class, 'update'])
-        ->whereNumber('id')
-        ->name('surat.update');
-    Route::match(['delete', 'post'], '/surat/{id}', [PegawaiSuratController::class, 'destroy'])
-        ->whereNumber('id')
-        ->name('surat.destroy');
-});
+        Route::get('/dashboard', [PegawaiDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/status-surat', [PegawaiSuratController::class, 'statusSurat'])->name('surat.status');
+        Route::get('/surat', [PegawaiSuratController::class, 'index'])->name('surat.index');
+        Route::get('/surat/create', [PegawaiSuratController::class, 'create'])->name('surat.create');
+        Route::post('/surat', [PegawaiSuratController::class, 'store'])->name('surat.store');
+        Route::post('/surat/ajukan', [PegawaiSuratController::class, 'ajukan'])->name('surat.ajukan');
+        Route::post('/surat/upload-pdf', [PegawaiSuratController::class, 'uploadPdf'])->name('surat.upload-pdf');
+        Route::match(['delete', 'post'], '/surat/bulk-delete', [PegawaiSuratController::class, 'bulkDelete'])
+            ->name('surat.bulk-delete');
+        Route::get('/surat/{id}/preview', [PegawaiSuratController::class, 'preview'])
+            ->whereNumber('id')
+            ->name('surat.preview');
+        Route::get('/surat/{id}/download', [PegawaiSuratController::class, 'download'])
+            ->whereNumber('id')
+            ->name('surat.download');
+        Route::get('/surat/{id}/edit', [PegawaiSuratController::class, 'edit'])
+            ->whereNumber('id')
+            ->name('surat.edit');
+        Route::put('/surat/{id}', [PegawaiSuratController::class, 'update'])
+            ->whereNumber('id')
+            ->name('surat.update');
+        Route::match(['delete', 'post'], '/surat/{id}', [PegawaiSuratController::class, 'destroy'])
+            ->whereNumber('id')
+            ->name('surat.destroy');
+    });
 
 // ===============================================================
 // PIMPINAN — Hanya akun dengan role pimpinan
@@ -148,49 +150,49 @@ Route::middleware(['auth', 'role:pimpinan'])
     ->name('pimpinan.')
     ->group(function () {
 
-    Route::get('/dashboard', [PimpinanSuratController::class, 'index'])->name('dashboard');
+        Route::get('/dashboard', [PimpinanSuratController::class, 'index'])->name('dashboard');
 
-    // Approval surat
-    Route::post('/surat/{id}/setujui', [PimpinanSuratController::class, 'setujui'])
-        ->whereNumber('id')
-        ->name('surat.setujui');
-    Route::post('/surat/{id}/tolak', [PimpinanSuratController::class, 'tolak'])
-        ->whereNumber('id')
-        ->name('surat.tolak');
+        // Approval surat
+        Route::post('/surat/{id}/setujui', [PimpinanSuratController::class, 'setujui'])
+            ->whereNumber('id')
+            ->name('surat.setujui');
+        Route::post('/surat/{id}/tolak', [PimpinanSuratController::class, 'tolak'])
+            ->whereNumber('id')
+            ->name('surat.tolak');
 
-    // Surat balasan
-    Route::get('/balasansurat', [PimpinanSuratController::class, 'balasanSurat'])->name('balasan');
-    Route::post('/surat/balas', [PimpinanSuratController::class, 'simpanSuratBalasan'])->name('surat.balas.store');
+        // Surat balasan
+        Route::get('/balasansurat', [PimpinanSuratController::class, 'balasanSurat'])->name('balasan');
+        Route::post('/surat/balas', [PimpinanSuratController::class, 'simpanSuratBalasan'])->name('surat.balas.store');
 
-    // Status & disposisi
-    Route::get('/status-surat', [PimpinanSuratController::class, 'statusSuratBalasan'])->name('status-surat');
-    Route::post('/surat/ajukan', [PimpinanSuratController::class, 'ajukan'])->name('surat.ajukan');
-    Route::get('/disposisi', [PimpinanSuratController::class, 'disposisi'])->name('disposisi');
+        // Status & disposisi
+        Route::get('/status-surat', [PimpinanSuratController::class, 'statusSuratBalasan'])->name('status-surat');
+        Route::post('/surat/ajukan', [PimpinanSuratController::class, 'ajukan'])->name('surat.ajukan');
+        Route::get('/disposisi', [PimpinanSuratController::class, 'disposisi'])->name('disposisi');
 
-    // Manajemen surat
-    Route::match(['delete', 'post'], '/surat/bulk-delete', [PimpinanSuratController::class, 'bulkDelete'])
-        ->name('surat.bulk-delete');
-    Route::get('/surat/{id}/preview', [PimpinanSuratController::class, 'preview'])
-        ->whereNumber('id')
-        ->name('surat.preview');
-    Route::get('/surat/{surat}/edit', [PimpinanSuratController::class, 'edit'])->name('surat.edit');
-    Route::put('/surat/{surat}', [PimpinanSuratController::class, 'update'])->name('surat.update');
-    Route::match(['delete', 'post'], '/surat/{id}', [PimpinanSuratController::class, 'destroy'])
-        ->whereNumber('id')
-        ->name('surat.destroy');
-    Route::get('/surat/{surat}/download', [PimpinanSuratController::class, 'download'])
-        ->name('surat.download');
+        // Manajemen surat
+        Route::match(['delete', 'post'], '/surat/bulk-delete', [PimpinanSuratController::class, 'bulkDelete'])
+            ->name('surat.bulk-delete');
+        Route::get('/surat/{id}/preview', [PimpinanSuratController::class, 'preview'])
+            ->whereNumber('id')
+            ->name('surat.preview');
+        Route::get('/surat/{surat}/edit', [PimpinanSuratController::class, 'edit'])->name('surat.edit');
+        Route::put('/surat/{surat}', [PimpinanSuratController::class, 'update'])->name('surat.update');
+        Route::match(['delete', 'post'], '/surat/{id}', [PimpinanSuratController::class, 'destroy'])
+            ->whereNumber('id')
+            ->name('surat.destroy');
+        Route::get('/surat/{surat}/download', [PimpinanSuratController::class, 'download'])
+            ->name('surat.download');
 
-    // Surat Masuk Pimpinan
-    Route::get('/surat-masuk', [PimpinanSuratController::class, 'suratMasuk'])->name('surat-masuk');
-    Route::post('/surat-masuk/upload-pdf', [PimpinanSuratController::class, 'uploadPdf'])
-        ->name('surat-masuk.upload-pdf');
-    Route::match(['delete', 'post'], '/surat-masuk/bulk-delete', [PimpinanSuratController::class, 'bulkDeleteSuratMasuk'])
-        ->name('surat-masuk.bulk-delete');
-    Route::match(['delete', 'post'], '/surat-masuk/{id}', [PimpinanSuratController::class, 'destroySuratMasuk'])
-        ->whereNumber('id')
-        ->name('surat-masuk.destroy');
-});
+        // Surat Masuk Pimpinan
+        Route::get('/surat-masuk', [PimpinanSuratController::class, 'suratMasuk'])->name('surat-masuk');
+        Route::post('/surat-masuk/upload-pdf', [PimpinanSuratController::class, 'uploadPdf'])
+            ->name('surat-masuk.upload-pdf');
+        Route::match(['delete', 'post'], '/surat-masuk/bulk-delete', [PimpinanSuratController::class, 'bulkDeleteSuratMasuk'])
+            ->name('surat-masuk.bulk-delete');
+        Route::match(['delete', 'post'], '/surat-masuk/{id}', [PimpinanSuratController::class, 'destroySuratMasuk'])
+            ->whereNumber('id')
+            ->name('surat-masuk.destroy');
+    });
 
 // ===============================================================
 // PROFIL — Semua role yang sudah login
@@ -215,14 +217,14 @@ Route::get('/storage/{path}', function (string $path) {
     }
 
     // Hanya izinkan karakter path yang aman
-    if (!preg_match('/^[a-zA-Z0-9_\-\/\.\s]+$/', $path)) {
+    if (! preg_match('/^[a-zA-Z0-9_\-\/\.\s]+$/', $path)) {
         abort(403, 'Karakter path tidak valid.');
     }
 
-    $filePath = storage_path('app/public/' . $path);
+    $filePath = storage_path('app/public/'.$path);
 
     // Pastikan file fisik ada dan benar-benar di dalam direktori yang diizinkan
-    $realPath    = realpath($filePath);
+    $realPath = realpath($filePath);
     $allowedBase = realpath(storage_path('app/public'));
 
     if ($realPath === false || $allowedBase === false) {
@@ -230,7 +232,7 @@ Route::get('/storage/{path}', function (string $path) {
     }
 
     // Tolak jika path di luar direktori yang diizinkan (Path Traversal Protection)
-    if (!str_starts_with($realPath, $allowedBase)) {
+    if (! str_starts_with($realPath, $allowedBase)) {
         abort(403, 'Akses ditolak.');
     }
 

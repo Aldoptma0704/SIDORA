@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\User;
 use App\Models\Surat;
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
 /**
@@ -23,18 +23,18 @@ class UserController extends Controller
     // Dashboard Admin
     public function dashboard()
     {
-        $users              = User::all();
-        $totalUsers         = $users->count();
-        $countAdmin         = $users->where('role', 'admin')->count();
-        $countPegawai       = $users->where('role', 'pegawai')->count();
-        $countPimpinan      = $users->where('role', 'pimpinan')->count();
+        $users = User::all();
+        $totalUsers = $users->count();
+        $countAdmin = $users->where('role', 'admin')->count();
+        $countPegawai = $users->where('role', 'pegawai')->count();
+        $countPimpinan = $users->where('role', 'pimpinan')->count();
 
-        $totalSuratMasuk    = Surat::where('jenis', 'masuk')->count();
-        $totalSuratKeluar   = Surat::whereIn('jenis', ['keluar', 'keluar_full'])->count();
+        $totalSuratMasuk = Surat::where('jenis', 'masuk')->count();
+        $totalSuratKeluar = Surat::whereIn('jenis', ['keluar', 'keluar_full'])->count();
         $suratBelumDisposisi = Surat::where('jenis', 'masuk')
             ->where(function ($q) {
                 $q->whereNull('disposisi_user_id')
-                  ->orWhere('status', 'draft');
+                    ->orWhere('status', 'draft');
             })
             ->count();
 
@@ -60,6 +60,7 @@ class UserController extends Controller
     public function index()
     {
         $users = User::all();
+
         return view('admin.users.index', compact('users'));
     }
 
@@ -73,36 +74,36 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name'                  => ['required', 'string', 'max:255'],
-            'email'                 => ['required', 'email', 'max:255', 'unique:users,email'],
-            'role'                  => ['required', 'in:admin,pegawai,pimpinan'],
-            'bagian'                => ['nullable', 'string', 'max:255'],
-            'position'              => ['nullable', 'string', 'max:255'],
-            'nip'                   => ['nullable', 'string', 'max:50', 'regex:/^[0-9\-\/\s]+$/'],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'role' => ['required', 'in:admin,pegawai,pimpinan'],
+            'bagian' => ['nullable', 'string', 'max:255'],
+            'position' => ['nullable', 'string', 'max:255'],
+            'nip' => ['nullable', 'string', 'max:50', 'regex:/^[0-9\-\/\s]+$/'],
             // Password minimal 8 karakter dan wajib dikonfirmasi
-            'password'              => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
             'password_confirmation' => ['required'],
         ], [
-            'name.required'                  => 'Nama lengkap wajib diisi.',
-            'email.required'                 => 'Alamat email wajib diisi.',
-            'email.email'                    => 'Format email tidak valid.',
-            'email.unique'                   => 'Email sudah terdaftar di sistem.',
-            'role.required'                  => 'Peran (role) pengguna wajib dipilih.',
-            'role.in'                        => 'Peran pengguna tidak valid.',
-            'nip.regex'                      => 'NIP hanya boleh berisi angka, spasi, tanda hubung (-), atau garis miring (/).',
-            'password.required'              => 'Password wajib diisi.',
-            'password.min'                   => 'Password minimal harus 8 karakter.',
-            'password.confirmed'             => 'Konfirmasi password tidak cocok dengan password.',
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email sudah terdaftar di sistem.',
+            'role.required' => 'Peran (role) pengguna wajib dipilih.',
+            'role.in' => 'Peran pengguna tidak valid.',
+            'nip.regex' => 'NIP hanya boleh berisi angka, spasi, tanda hubung (-), atau garis miring (/).',
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal harus 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok dengan password.',
             'password_confirmation.required' => 'Konfirmasi password wajib diisi.',
         ]);
 
         User::create([
-            'name'     => $request->name,
-            'email'    => $request->email,
-            'role'     => $request->role,
-            'bagian'   => $request->bagian,
+            'name' => $request->name,
+            'email' => $request->email,
+            'role' => $request->role,
+            'bagian' => $request->bagian,
             'position' => $request->position,
-            'nip'      => $request->nip,
+            'nip' => $request->nip,
             'password' => Hash::make($request->password),
         ]);
 
@@ -119,38 +120,38 @@ class UserController extends Controller
     public function update(Request $request, User $user)
     {
         $rules = [
-            'name'     => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'email', 'max:255', 'unique:users,email,' . $user->id],
-            'role'     => ['required', 'in:admin,pegawai,pimpinan'],
-            'bagian'   => ['nullable', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$user->id],
+            'role' => ['required', 'in:admin,pegawai,pimpinan'],
+            'bagian' => ['nullable', 'string', 'max:255'],
             'position' => ['nullable', 'string', 'max:255'],
-            'nip'      => ['nullable', 'string', 'max:50', 'regex:/^[0-9\-\/\s]+$/'],
+            'nip' => ['nullable', 'string', 'max:50', 'regex:/^[0-9\-\/\s]+$/'],
         ];
 
         // Admin tidak boleh mengubah password via update (ada mekanisme tersendiri)
         if ($request->filled('password')) {
-            $rules['password']              = ['required', 'string', 'min:8', 'confirmed'];
+            $rules['password'] = ['required', 'string', 'min:8', 'confirmed'];
             $rules['password_confirmation'] = ['required'];
         }
 
         $request->validate($rules, [
-            'name.required'                  => 'Nama lengkap wajib diisi.',
-            'email.required'                 => 'Alamat email wajib diisi.',
-            'email.email'                    => 'Format email tidak valid.',
-            'email.unique'                   => 'Email sudah digunakan oleh pengguna lain.',
-            'role.required'                  => 'Peran (role) pengguna wajib dipilih.',
-            'nip.regex'                      => 'NIP hanya boleh berisi angka, spasi, tanda hubung (-), atau garis miring (/).',
-            'password.min'                   => 'Password minimal harus 8 karakter.',
-            'password.confirmed'             => 'Konfirmasi password tidak cocok dengan password.',
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email sudah digunakan oleh pengguna lain.',
+            'role.required' => 'Peran (role) pengguna wajib dipilih.',
+            'nip.regex' => 'NIP hanya boleh berisi angka, spasi, tanda hubung (-), atau garis miring (/).',
+            'password.min' => 'Password minimal harus 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok dengan password.',
             'password_confirmation.required' => 'Konfirmasi password wajib diisi.',
         ]);
 
         $updateData = [
-            'name'     => $request->name,
-            'email'    => $request->email,
-            'bagian'   => $request->bagian,
+            'name' => $request->name,
+            'email' => $request->email,
+            'bagian' => $request->bagian,
             'position' => $request->position,
-            'nip'      => $request->nip,
+            'nip' => $request->nip,
         ];
 
         // Admin tidak bisa mengubah role dirinya sendiri (mencegah eskalasi hak akses)
@@ -176,6 +177,7 @@ class UserController extends Controller
         }
 
         $user->delete();
+
         return back()->with('success', 'Pengguna berhasil dihapus.');
     }
 
@@ -183,7 +185,7 @@ class UserController extends Controller
     public function bulkDestroy(Request $request)
     {
         $request->validate([
-            'ids'   => ['required', 'array', 'min:1'],
+            'ids' => ['required', 'array', 'min:1'],
             // Cast ke integer dan pastikan ID ada di database
             'ids.*' => ['integer', 'exists:users,id'],
         ]);
@@ -212,7 +214,7 @@ class UserController extends Controller
             ->latest()
             ->get();
 
-        $nextNomorUrut   = \App\Http\Controllers\Admin\SuratController::getNextNomorUrut(date('Y'));
+        $nextNomorUrut = \App\Http\Controllers\Admin\SuratController::getNextNomorUrut(date('Y'));
         $klasifikasiList = \App\Http\Controllers\Admin\SuratController::getKlasifikasiArsip();
 
         return view('admin.laporan.index', compact('surats', 'nextNomorUrut', 'klasifikasiList'));

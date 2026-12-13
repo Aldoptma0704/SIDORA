@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
-use App\Models\User;
 
 /**
  * AuthController
@@ -22,13 +22,14 @@ class AuthController extends Controller
 {
     // Maks percobaan login gagal sebelum lockout
     private const MAX_LOGIN_ATTEMPTS = 5;
+
     // Durasi lockout (detik): 10 menit
     private const LOCKOUT_SECONDS = 600;
 
     public function login()
     {
         if (auth()->check()) {
-            return redirect('/' . auth()->user()->role . '/dashboard');
+            return redirect('/'.auth()->user()->role.'/dashboard');
         }
 
         return view('auth.login');
@@ -38,7 +39,7 @@ class AuthController extends Controller
     {
         // 1. Validasi format input terlebih dahulu
         $request->validate([
-            'email'    => ['required', 'email', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
             'password' => ['required', 'string', 'min:6', 'max:255'],
         ]);
 
@@ -65,6 +66,7 @@ class AuthController extends Controller
             RateLimiter::clear($rateLimitKey);
 
             $role = Auth::user()->role;
+
             return redirect("/{$role}/dashboard");
         }
 
@@ -92,24 +94,25 @@ class AuthController extends Controller
     {
         // Jika sudah login, tidak perlu reset password
         if (auth()->check()) {
-            return redirect('/' . auth()->user()->role . '/dashboard');
+            return redirect('/'.auth()->user()->role.'/dashboard');
         }
+
         return view('auth.reset-password');
     }
 
     public function resetPassword(Request $request)
     {
         $request->validate([
-            'email'                 => ['required', 'email', 'max:255'],
-            'old_password'          => ['required', 'string'],
-            'new_password'          => ['required', 'string', 'confirmed', 'min:8', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
+            'old_password' => ['required', 'string'],
+            'new_password' => ['required', 'string', 'confirmed', 'min:8', 'max:255'],
             'new_password_confirmation' => ['required'],
         ]);
 
         $user = User::where('email', $request->email)->first();
 
         // Gunakan pesan error generik — tidak membocorkan keberadaan akun
-        if (!$user || !Hash::check($request->old_password, $user->password)) {
+        if (! $user || ! Hash::check($request->old_password, $user->password)) {
             return back()->withErrors([
                 'old_password' => 'Email atau password lama tidak sesuai.',
             ])->withInput($request->except('old_password', 'new_password', 'new_password_confirmation'));
@@ -133,6 +136,6 @@ class AuthController extends Controller
      */
     private function throttleKey(Request $request): string
     {
-        return 'login_' . sha1(strtolower($request->input('email', '')) . '|' . $request->ip());
+        return 'login_'.sha1(strtolower($request->input('email', '')).'|'.$request->ip());
     }
 }

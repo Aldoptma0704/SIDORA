@@ -9,7 +9,8 @@ class Disposisi extends Model
 {
     use HasFactory;
 
-    protected $table = 'disposis'; 
+    protected $table = 'disposis';
+
     protected $fillable = ['surat_id', 'pimpinan_id', 'catatan'];
 
     public function surat()

@@ -14,7 +14,7 @@ use Tests\TestCase;
  */
 class AlurPersetujuanTest extends TestCase
 {
-    use RefreshDatabase, MembuatSurat;
+    use MembuatSurat, RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -46,12 +46,12 @@ class AlurPersetujuanTest extends TestCase
         $surat = Surat::factory()->create(['user_id' => $pegawai->id, 'status' => 'draft']);
         SuratPenandatangan::create([
             'surat_id' => $surat->id,
-            'user_id'  => null,
-            'peran'    => 'pimpinan',
-            'urutan'   => 1,
-            'jabatan'  => 'Kepala Bidang Perencanaan',
-            'nama'     => 'Pejabat',
-            'status'   => 'menunggu',
+            'user_id' => null,
+            'peran' => 'pimpinan',
+            'urutan' => 1,
+            'jabatan' => 'Kepala Bidang Perencanaan',
+            'nama' => 'Pejabat',
+            'status' => 'menunggu',
         ]);
 
         $this->actingAs($pegawai)->post(route('pegawai.surat.ajukan'), ['ids' => [$surat->id]]);

@@ -13,15 +13,15 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name'           => fake()->name(),
-            'email'          => fake()->unique()->safeEmail(),
+            'name' => fake()->name(),
+            'email' => fake()->unique()->safeEmail(),
             // bcrypt dari kata "password"
-            'password'       => '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
+            'password' => '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
             // role adalah kolom enum NOT NULL, wajib diisi
-            'role'           => 'pegawai',
-            'nip'            => fake()->numerify('####################'),
-            'bagian'         => 'Sekretariat',
-            'position'       => 'Staf Umum',
+            'role' => 'pegawai',
+            'nip' => fake()->numerify('####################'),
+            'bagian' => 'Sekretariat',
+            'position' => 'Staf Umum',
             'remember_token' => Str::random(10),
         ];
     }
@@ -36,7 +36,7 @@ class UserFactory extends Factory
     public function admin(): static
     {
         return $this->state(fn () => [
-            'role'     => 'admin',
+            'role' => 'admin',
             'position' => 'Administrator',
         ]);
     }
@@ -49,18 +49,18 @@ class UserFactory extends Factory
     public function pimpinan(string $position = 'Kepala Bidang Pelatihan'): static
     {
         return $this->state(fn () => [
-            'role'     => 'pimpinan',
+            'role' => 'pimpinan',
             'position' => $position,
-            'bagian'   => 'Bidang Pelatihan',
+            'bagian' => 'Bidang Pelatihan',
         ]);
     }
 
     public function kepalaDinas(): static
     {
         return $this->state(fn () => [
-            'role'     => 'pimpinan',
+            'role' => 'pimpinan',
             'position' => 'Kepala Dinas Tenaga Kerja',
-            'bagian'   => 'Dinas Tenaga Kerja',
+            'bagian' => 'Dinas Tenaga Kerja',
         ]);
     }
 }

@@ -10,7 +10,7 @@ use Tests\TestCase;
 
 class KeamananSuratTest extends TestCase
 {
-    use RefreshDatabase, MembuatSurat;
+    use MembuatSurat, RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -143,7 +143,7 @@ class KeamananSuratTest extends TestCase
         $penyusup = $this->buatPegawai('B');
         $surat = Surat::factory()->disetujui()->create([
             'user_id' => $pemilik->id,
-            'judul'   => 'Judul Asli',
+            'judul' => 'Judul Asli',
         ]);
 
         $this->actingAs($penyusup)->put(
@@ -167,8 +167,8 @@ class KeamananSuratTest extends TestCase
         $pegawai = $this->buatPegawai();
         $surat = Surat::factory()->create([
             'user_id' => $pegawai->id,
-            'status'  => $status,
-            'judul'   => 'Judul Asli',
+            'status' => $status,
+            'judul' => 'Judul Asli',
         ]);
 
         $this->actingAs($pegawai)->put(
@@ -187,9 +187,9 @@ class KeamananSuratTest extends TestCase
         $surat = Surat::factory()->create(['user_id' => $pimpinan->id]);
 
         $this->actingAs($pimpinan)->put(route('pimpinan.surat.update', $surat->id), [
-            'judul'  => 'Judul',
+            'judul' => 'Judul',
             'tujuan' => 'Tujuan',
-            'isi'    => '<p>Halo</p><script>alert(1)</script>',
+            'isi' => '<p>Halo</p><script>alert(1)</script>',
         ]);
 
         $this->assertStringNotContainsString('<script', $surat->fresh()->isi);
@@ -199,10 +199,10 @@ class KeamananSuratTest extends TestCase
     {
         return array_merge([
             'kode_klasifikasi' => '000',
-            'nomor_urut'       => '1',
-            'kode_unit'        => 'X',
-            'bulan'            => '1',
-            'tahun'            => 2026,
+            'nomor_urut' => '1',
+            'kode_unit' => 'X',
+            'bulan' => '1',
+            'tahun' => 2026,
         ], $override);
     }
 

@@ -1,8 +1,8 @@
 <?php
 
+use App\Http\Controllers\Pegawai\SuratController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Pegawai\SuratController;
 
 /*
 |==========================================================================

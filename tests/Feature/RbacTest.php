@@ -8,7 +8,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- *
  * Perilaku RoleMiddleware:
  *  - belum login        -> redirect ke route 'login'
  *  - login, peran salah -> abort(403)
@@ -28,17 +27,17 @@ class RbacTest extends TestCase
     public static function halamanTerlindungi(): array
     {
         return [
-            'dashboard admin'    => ['/admin/dashboard'],
-            'daftar user admin'  => ['/admin/users'],
-            'laporan surat'      => ['/admin/laporan-surat'],
-            'surat masuk admin'  => ['/admin/surat/masuk'],
-            'dashboard pegawai'  => ['/pegawai/dashboard'],
-            'daftar surat'       => ['/pegawai/surat'],
-            'status surat'       => ['/pegawai/status-surat'],
+            'dashboard admin' => ['/admin/dashboard'],
+            'daftar user admin' => ['/admin/users'],
+            'laporan surat' => ['/admin/laporan-surat'],
+            'surat masuk admin' => ['/admin/surat/masuk'],
+            'dashboard pegawai' => ['/pegawai/dashboard'],
+            'daftar surat' => ['/pegawai/surat'],
+            'status surat' => ['/pegawai/status-surat'],
             'dashboard pimpinan' => ['/pimpinan/dashboard'],
             'disposisi pimpinan' => ['/pimpinan/disposisi'],
             'surat masuk pimpinan' => ['/pimpinan/surat-masuk'],
-            'profil'             => ['/profile'],
+            'profil' => ['/profile'],
         ];
     }
 
@@ -51,8 +50,8 @@ class RbacTest extends TestCase
     public static function dashboardPerPeran(): array
     {
         return [
-            'admin'    => ['admin', '/admin/dashboard'],
-            'pegawai'  => ['pegawai', '/pegawai/dashboard'],
+            'admin' => ['admin', '/admin/dashboard'],
+            'pegawai' => ['pegawai', '/pegawai/dashboard'],
             'pimpinan' => ['pimpinan', '/pimpinan/dashboard'],
         ];
     }
@@ -69,25 +68,25 @@ class RbacTest extends TestCase
     {
         return [
             // pegawai
-            'pegawai -> dashboard admin'       => ['pegawai', 'GET',  '/admin/dashboard'],
-            'pegawai -> daftar user'           => ['pegawai', 'GET',  '/admin/users'],
-            'pegawai -> buat user'             => ['pegawai', 'POST', '/admin/users'],
-            'pegawai -> generate nomor'        => ['pegawai', 'POST', '/admin/surat/1/generate-nomor'],
-            'pegawai -> dashboard pimpinan'    => ['pegawai', 'GET',  '/pimpinan/dashboard'],
-            'pegawai -> setujui surat'         => ['pegawai', 'POST', '/pimpinan/surat/1/setujui'],
-            'pegawai -> tolak surat'           => ['pegawai', 'POST', '/pimpinan/surat/1/tolak'],
+            'pegawai -> dashboard admin' => ['pegawai', 'GET',  '/admin/dashboard'],
+            'pegawai -> daftar user' => ['pegawai', 'GET',  '/admin/users'],
+            'pegawai -> buat user' => ['pegawai', 'POST', '/admin/users'],
+            'pegawai -> generate nomor' => ['pegawai', 'POST', '/admin/surat/1/generate-nomor'],
+            'pegawai -> dashboard pimpinan' => ['pegawai', 'GET',  '/pimpinan/dashboard'],
+            'pegawai -> setujui surat' => ['pegawai', 'POST', '/pimpinan/surat/1/setujui'],
+            'pegawai -> tolak surat' => ['pegawai', 'POST', '/pimpinan/surat/1/tolak'],
 
             // pimpinan
-            'pimpinan -> dashboard admin'      => ['pimpinan', 'GET',  '/admin/dashboard'],
-            'pimpinan -> generate nomor'       => ['pimpinan', 'POST', '/admin/surat/1/generate-nomor'],
-            'pimpinan -> dashboard pegawai'    => ['pimpinan', 'GET',  '/pegawai/dashboard'],
-            'pimpinan -> buat surat pegawai'   => ['pimpinan', 'POST', '/pegawai/surat'],
+            'pimpinan -> dashboard admin' => ['pimpinan', 'GET',  '/admin/dashboard'],
+            'pimpinan -> generate nomor' => ['pimpinan', 'POST', '/admin/surat/1/generate-nomor'],
+            'pimpinan -> dashboard pegawai' => ['pimpinan', 'GET',  '/pegawai/dashboard'],
+            'pimpinan -> buat surat pegawai' => ['pimpinan', 'POST', '/pegawai/surat'],
 
             // admin
-            'admin -> dashboard pegawai'       => ['admin', 'GET',  '/pegawai/dashboard'],
-            'admin -> dashboard pimpinan'      => ['admin', 'GET',  '/pimpinan/dashboard'],
-            'admin -> setujui surat'           => ['admin', 'POST', '/pimpinan/surat/1/setujui'],
-            'admin -> buat surat pegawai'      => ['admin', 'POST', '/pegawai/surat'],
+            'admin -> dashboard pegawai' => ['admin', 'GET',  '/pegawai/dashboard'],
+            'admin -> dashboard pimpinan' => ['admin', 'GET',  '/pimpinan/dashboard'],
+            'admin -> setujui surat' => ['admin', 'POST', '/pimpinan/surat/1/setujui'],
+            'admin -> buat surat pegawai' => ['admin', 'POST', '/pegawai/surat'],
         ];
     }
 

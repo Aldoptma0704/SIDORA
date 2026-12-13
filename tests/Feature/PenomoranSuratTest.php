@@ -18,7 +18,7 @@ use Tests\TestCase;
  */
 class PenomoranSuratTest extends TestCase
 {
-    use RefreshDatabase, MembuatSurat;
+    use MembuatSurat, RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -30,10 +30,10 @@ class PenomoranSuratTest extends TestCase
     {
         return array_merge([
             'kode_klasifikasi' => '500.15.6.1',
-            'nomor_urut'       => '1',
-            'kode_unit'        => 'N.08',
-            'bulan'            => '9',
-            'tahun'            => 2026,
+            'nomor_urut' => '1',
+            'kode_unit' => 'N.08',
+            'bulan' => '9',
+            'tahun' => 2026,
         ], $override);
     }
 
@@ -65,17 +65,17 @@ class PenomoranSuratTest extends TestCase
     public static function inputNomorTidakValid(): array
     {
         return [
-            'nomor urut nol'             => [['nomor_urut' => '0'], 'nomor_urut'],
-            'nomor urut bukan angka'     => [['nomor_urut' => 'abc'], 'nomor_urut'],
-            'nomor urut 7 digit'         => [['nomor_urut' => '1234567'], 'nomor_urut'],
-            'bulan 13'                   => [['bulan' => '13'], 'bulan'],
-            'bulan nol'                  => [['bulan' => '0'], 'bulan'],
-            'bulan bukan angka'          => [['bulan' => 'sepuluh'], 'bulan'],
-            'tahun terlalu kecil'        => [['tahun' => 1999], 'tahun'],
-            'tahun terlalu besar'        => [['tahun' => 2101], 'tahun'],
-            'kode klasifikasi berspasi'  => [['kode_klasifikasi' => '500 15'], 'kode_klasifikasi'],
+            'nomor urut nol' => [['nomor_urut' => '0'], 'nomor_urut'],
+            'nomor urut bukan angka' => [['nomor_urut' => 'abc'], 'nomor_urut'],
+            'nomor urut 7 digit' => [['nomor_urut' => '1234567'], 'nomor_urut'],
+            'bulan 13' => [['bulan' => '13'], 'bulan'],
+            'bulan nol' => [['bulan' => '0'], 'bulan'],
+            'bulan bukan angka' => [['bulan' => 'sepuluh'], 'bulan'],
+            'tahun terlalu kecil' => [['tahun' => 1999], 'tahun'],
+            'tahun terlalu besar' => [['tahun' => 2101], 'tahun'],
+            'kode klasifikasi berspasi' => [['kode_klasifikasi' => '500 15'], 'kode_klasifikasi'],
             'kode klasifikasi berisi tag' => [['kode_klasifikasi' => '<b>1</b>'], 'kode_klasifikasi'],
-            'kode unit kosong'           => [['kode_unit' => ''], 'kode_unit'],
+            'kode unit kosong' => [['kode_unit' => ''], 'kode_unit'],
         ];
     }
 

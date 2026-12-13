@@ -14,7 +14,7 @@ use Tests\TestCase;
  */
 class SuratMasukAdminTest extends TestCase
 {
-    use RefreshDatabase, MembuatSurat;
+    use MembuatSurat, RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -26,9 +26,9 @@ class SuratMasukAdminTest extends TestCase
     private function dataMasuk(array $override = []): array
     {
         return array_merge([
-            'judul'         => 'Undangan Rapat Koordinasi',
+            'judul' => 'Undangan Rapat Koordinasi',
             'nama_instansi' => 'Dinas Pendidikan',
-            'file_surat'    => UploadedFile::fake()->create('undangan.pdf', 100, 'application/pdf'),
+            'file_surat' => UploadedFile::fake()->create('undangan.pdf', 100, 'application/pdf'),
         ], $override);
     }
 

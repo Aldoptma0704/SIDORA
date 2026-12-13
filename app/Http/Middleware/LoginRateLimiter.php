@@ -59,8 +59,8 @@ class LoginRateLimiter
     private function resolveKey(Request $request): string
     {
         $email = strtolower((string) $request->input('email', ''));
-        $ip    = $request->ip();
+        $ip = $request->ip();
 
-        return 'login_attempt_' . sha1($email . '|' . $ip);
+        return 'login_attempt_'.sha1($email.'|'.$ip);
     }
 }

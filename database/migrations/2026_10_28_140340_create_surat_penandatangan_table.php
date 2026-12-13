@@ -25,7 +25,7 @@ return new class extends Migration
             $table->timestamp('signed_at')->nullable();
             $table->string('catatan')->nullable();
             $table->timestamps();
-            
+
             // Indeks untuk efisiensi
             $table->index(['surat_id', 'urutan']);
         });

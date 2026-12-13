@@ -2,12 +2,12 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\View;
+use App\Models\Surat;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
-use Carbon\Carbon;
-use App\Models\Surat;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -47,12 +47,12 @@ class AppServiceProvider extends ServiceProvider
                             ->where('status', 'menunggu')
                             ->where(function ($query) use ($user) {
                                 $query->where('disposisi_user_id', $user->id)
-                                      ->orWhere(function ($sub) use ($user) {
-                                          $sub->whereNull('disposisi_user_id')
-                                              ->whereHas('penandatangans', function ($pt) use ($user) {
-                                                  $pt->where('user_id', $user->id)->where('status', 'menunggu');
-                                              });
-                                      });
+                                    ->orWhere(function ($sub) use ($user) {
+                                        $sub->whereNull('disposisi_user_id')
+                                            ->whereHas('penandatangans', function ($pt) use ($user) {
+                                                $pt->where('user_id', $user->id)->where('status', 'menunggu');
+                                            });
+                                    });
                             })
                             ->count();
                     } elseif ($user->role === 'admin') {

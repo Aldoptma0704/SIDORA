@@ -23,15 +23,15 @@ class SecurityHeaders
         // dan Tailwind CSS Play CDN.
         $response->headers->set(
             'Content-Security-Policy',
-            "default-src 'self'; " .
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " .
-            "style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; " .
-            "img-src 'self' data: blob: https://ui-avatars.com; " .
-            "font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; " .
-            "connect-src 'self'; " .
-            "frame-ancestors 'none'; " .
-            "form-action 'self'; " .
-            "object-src 'none'; " .
+            "default-src 'self'; ".
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; ".
+            "style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; ".
+            "img-src 'self' data: blob: https://ui-avatars.com; ".
+            "font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; ".
+            "connect-src 'self'; ".
+            "frame-ancestors 'none'; ".
+            "form-action 'self'; ".
+            "object-src 'none'; ".
             "base-uri 'self';"
         );
 

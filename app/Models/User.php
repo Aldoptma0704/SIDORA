@@ -28,8 +28,8 @@ class User extends Authenticatable
         'password',
         'role',
         'bagian',
-        'position', 
-        'nip',      
+        'position',
+        'nip',
         'profile_photo',
         'signature',
     ];
@@ -62,7 +62,8 @@ class User extends Authenticatable
             return false;
         }
         $bagian = strtolower($this->bagian ?? '');
-        $pos    = strtolower($this->position ?? '');
+        $pos = strtolower($this->position ?? '');
+
         return str_contains($bagian, 'kepala dinas') ||
                str_contains($bagian, 'kadis') ||
                str_contains($pos, 'kepala dinas') ||

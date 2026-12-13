@@ -11,7 +11,7 @@ use Tests\TestCase;
 
 class PembuatanSuratTest extends TestCase
 {
-    use RefreshDatabase, MembuatSurat;
+    use MembuatSurat, RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -42,7 +42,7 @@ class PembuatanSuratTest extends TestCase
             'penandatangan' => [
                 ['peran' => 'pembuat', 'urutan' => 1, 'jabatan' => 'Staf Umum', 'nama' => $pegawai->name, 'nip' => '111'],
                 ['peran' => 'pimpinan', 'user_id' => $pimpinan->id, 'urutan' => 2,
-                 'jabatan' => $pimpinan->position, 'nama' => $pimpinan->name, 'nip' => '222'],
+                    'jabatan' => $pimpinan->position, 'nama' => $pimpinan->name, 'nip' => '222'],
             ],
         ]));
 
@@ -61,7 +61,7 @@ class PembuatanSuratTest extends TestCase
         $pegawai = $this->buatPegawai();
 
         $this->actingAs($pegawai)->post(route('pegawai.surat.store'), $this->dataSuratValid([
-            'status'      => 'disetujui',
+            'status' => 'disetujui',
             'nomor_surat' => '000/0001/PALSU/01/2026',
         ]));
 
