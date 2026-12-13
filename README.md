@@ -1,14 +1,13 @@
 # SIDORA - Enterprise Digital Document & Official Correspondence Management System
 
 <p align="center">
-  <img src="public/img/logo_lampung.png" alt="SIDORA Logo" width="100" style="vertical-align: middle; margin-bottom: 12px;" onerror="this.style.display='none'"/>
+  <strong>An open-source, modern E-Office and Government/Enterprise Document Management System built with Laravel 10, featuring hierarchical multi-tier digital signature workflows and automatic official letter numbering.</strong>
 </p>
 
-<p align="center">
-  <strong>An open-source, modern E-Office and Government/Enterprise Document Management System built with Laravel 10, featuring hierarchical multi-tier digital signature workflows, automatic official letter numbering, and QR-verified PDF generation.</strong>
-</p>
+> **Disclaimer:** SIDORA is an independent project developed by students. It is **not** an official product of, and is not endorsed by, Dinas Tenaga Kerja Provinsi Lampung or any other government agency, and it is not affiliated with SRIKANDI.
 
 <p align="center">
+  <a href="https://github.com/Aldoptma0704/SIDORA/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/Aldoptma0704/SIDORA/tests.yml?branch=main&style=for-the-badge&label=tests" alt="Tests"/></a>
   <a href="https://laravel.com"><img src="https://img.shields.io/badge/Laravel-10.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 10"/></a>
   <a href="https://php.net"><img src="https://img.shields.io/badge/PHP-%5E8.1-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.1+"/></a>
   <a href="https://tailwindcss.com"><img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS"/></a>
@@ -28,10 +27,12 @@
 - [Database Schema & ERD](#-database-schema--erd)
 - [Installation Guide](#-installation-guide)
 - [Default Demo Credentials](#-default-demo-credentials)
+- [Automated Testing](#-automated-testing)
 - [Official Letter Numbering Format](#-official-letter-numbering-format)
 - [API Endpoints](#-api-endpoints)
 - [Security & Production Checklist](#-security--production-checklist)
 - [Contributing](#-contributing)
+- [Institutional Identity Notice](#-institutional-identity-notice)
 - [License](#-license)
 
 ---
@@ -40,7 +41,9 @@
 
 **SIDORA** (*Sistem Informasi Dokumen Resmi Aplikasi*) is an enterprise-grade document management and e-correspondence web platform (*Tata Naskah Dinas Elektronik / E-Office*). Built specifically to streamline institutional correspondence, SIDORA solves the inefficiencies of manual paper-based approval by digitizing drafting, multi-stakeholder approval chains, archival numbering, and legal document generation into an automated, transparent pipeline.
 
-Whether for public sector institutions, governmental agencies, or corporate enterprises, SIDORA provides rigorous Role-Based Access Control (RBAC), end-to-end document tracking, and tamper-resistant PDF generation with digital signature timestamps and QR verification codes.
+Whether for public sector institutions, governmental agencies, or corporate enterprises, SIDORA provides rigorous Role-Based Access Control (RBAC), end-to-end document tracking, and official PDF generation with digital signatures.
+
+SIDORA was conceived and proposed by three students during their internship at Dinas Tenaga Kerja Provinsi Lampung (2025), modeled on the agency's correspondence workflow. The agency continued using its existing system, so SIDORA remains an independent open-source project.
 
 ---
 
@@ -70,10 +73,9 @@ Whether for public sector institutions, governmental agencies, or corporate ente
   $$\text{\{Classification Code\}} / \text{\{Sequence Number\}} / \text{\{Agency Unit Code\}} / \text{\{Month\}} / \text{\{Year\}}$$
 - Automatically detects the highest sequence for the current calendar year and auto-pads numbers to 4 digits (e.g., `0001`, `0002`).
 
-### 📄 5. Dynamic A4 PDF Rendering with QR Verification
+### 📄 5. Dynamic A4 PDF Rendering
 - High-fidelity PDF rendering via **DomPDF** designed to meet formal government document spacing standards.
 - **Adaptive Signer Grids:** Perfectly aligns single signers, side-by-side signatories, or dual-row 4-signer matrixes with aligned names and Employee IDs (*NIP*).
-- **Embedded QR Code Validation:** Real-time QR codes generated with **Simple QrCode** linking to instant document validity verification.
 
 ### 👤 6. Interactive User Profile & Signature Management
 - Integrated **Cropper.js** widget allowing users to crop, rotate, zoom, and fit profile photos into a clean 1:1 circular badge.
@@ -102,7 +104,6 @@ flowchart TD
     K --> H
     J -->|No - All Approved| L[Status: DISETUJUI]
     L --> M[Admin Generates Official Archival Number]
-    M --> N([Download Official PDF with TTD & QR Code])
 ```
 
 ### Incoming Mail Flow (Pencatatan Surat Masuk)
@@ -128,7 +129,6 @@ flowchart LR
 | **Language Runtime** | [PHP 8.1+](https://php.net/) | Modern PHP features, typing, and attributes |
 | **Database** | [MySQL](https://www.mysql.com/) / [MariaDB](https://mariadb.org/) | Relational database with strict foreign constraints |
 | **PDF Engine** | [laravel-dompdf](https://github.com/barryvdh/laravel-dompdf) | Converts Blade views to print-ready A4 PDFs |
-| **QR Code Generator** | [simple-qrcode](https://github.com/SimpleSoftwareIO/simple-qrcode) | Generates crisp SVG / PNG QR validation codes |
 | **HTML Sanitizer** | [mews/purifier](https://github.com/mewebstudio/Purifier) | HTMLPurifier wrapper for bulletproof XSS defense |
 | **Frontend Styling** | [Tailwind CSS](https://tailwindcss.com/) (CDN) | Modern utility-first CSS framework |
 | **Frontend Reactivity**| [Alpine.js 3.x](https://alpinejs.dev/) (CDN) | Lightweight state management for modals & dropdowns |
@@ -221,8 +221,8 @@ Follow these steps to set up SIDORA on your local development server (Laragon, X
 ### 1. Clone Repository & Install Dependencies
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/sidora.git
-cd sidora
+git clone https://github.com/Aldoptma0704/SIDORA.git
+cd SIDORA
 
 # Install PHP dependencies
 composer install
@@ -292,6 +292,31 @@ The database seeder initializes 3 pre-configured testing accounts:
 
 ---
 
+## 🧪 Automated Testing
+
+Run the full suite:
+
+```bash
+php artisan test
+```
+
+The suite contains **128 tests** covering:
+
+- **Authentication** (`LoginTest`): valid and invalid login flows
+- **RBAC** (`RbacTest`): guests redirected, wrong roles receive `403`
+- **Approval chain** (`AlurPersetujuanTest`): sequential multi-signer approval and rejection with remarks
+- **Security** (`KeamananSuratTest`, `RuteDasarTest`): ownership checks, XSS sanitization, path traversal protection on `/storage`
+- **Letter numbering** (`PenomoranSuratTest`): format validation, sequence padding, yearly reset
+- **Letter management** (`PembuatanSuratTest`, `SuratMasukAdminTest`): drafts, PDF upload limits, incoming mail
+
+Every push runs **Laravel Pint** (code style) and the test suite on PHP 8.2 + MySQL 8 via GitHub Actions. To check style locally:
+
+```bash
+./vendor/bin/pint --test
+```
+
+---
+
 ## 📑 Official Letter Numbering Format
 
 When an outgoing letter reaches the `disetujui` (approved) status, Administrators generate the formal reference number directly from the dashboard:
@@ -345,6 +370,14 @@ Contributions make the open-source community an amazing place to learn, inspire,
 
 ---
 
+## ⚠️ Institutional Identity Notice
+
+The default letterhead template (`resources/views/pegawai/surat/pdf_surat.blade.php`) and the sample data in this repository reference the **Pemerintah Provinsi Lampung / Dinas Tenaga Kerja** (name, address, contact details and logo) purely as a demonstration of the letterhead format.
+
+These names, logos, and official identities are the property of their respective owners. They are **not** covered by this project's MIT License, and no permission to use them is granted by it. If you deploy SIDORA for another organization, replace the logo (`public/img/`) and the letterhead text in the template with your own.
+
+---
+
 ## 📄 License
 
-This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details. Built upon the [Laravel Framework](https://laravel.com).
+The source code of this project is licensed under the **MIT License** (see [LICENSE](LICENSE)), Copyright (c) 2026 SIDORA contributors. The license does not extend to third-party names, logos, or official identities (see [Institutional Identity Notice](#-institutional-identity-notice)). Built upon the [Laravel Framework](https://laravel.com).

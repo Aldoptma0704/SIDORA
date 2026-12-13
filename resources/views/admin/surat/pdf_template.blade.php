@@ -125,12 +125,6 @@
             margin-top: 12px !important;
             clear: both;
         }
-        .qr-code {
-            display: block;
-            margin-top: 10px;
-            margin-left: auto;
-            margin-right: 0;
-        }
     </style>
 </head>
 <body>

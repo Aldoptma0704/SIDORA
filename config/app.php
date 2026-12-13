@@ -207,14 +207,4 @@ return [
     | the aliases are "lazy" loaded so they don't hinder performance.
     |
     */
-
-    // 'aliases' => Facade::defaultAliases()->merge([
-    //     // 'ExampleClass' => App\Example\ExampleClass::class,
-    // ])->toArray(),
-
-    'aliases' => Facade::defaultAliases()->merge([
-        // 'ExampleClass' => App\Example\ExampleClass::class,
-        'QrCode' => \SimpleSoftwareIO\QrCode\Facades\QrCode::class,
-    ])->toArray(),
-
 ];

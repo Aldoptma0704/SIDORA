@@ -667,12 +667,8 @@
                     <div class="spacer" style="height: 50px; line-height: 50px; text-align: left;">
                         @if ($singleTtd && $singleTtd->tanda_tangan && file_exists(storage_path('app/public/' . $singleTtd->tanda_tangan)))
                             <img src="{{ storage_path('app/public/' . $singleTtd->tanda_tangan) }}" style="max-height: 48px; max-width: 130px; vertical-align: middle;">
-                        @elseif ($surat->status === 'disetujui' && $surat->signed_at)
-                            <img src="data:image/png;base64, {!! base64_encode(
-                                QrCode::format('png')->size(80)->generate(
-                                    url('/verify-surat/' . $surat->id)
-                                )
-                            ) !!}" alt="QR Code">
+                        @elseif ($surat->status === 'disetujui' && $surat->pengirim && $surat->pengirim->signature && file_exists(storage_path('app/public/signatures/' . $surat->pengirim->signature)))
+                            <img src="{{ storage_path('app/public/signatures/' . $surat->pengirim->signature) }}" style="max-height: 48px; max-width: 130px; vertical-align: middle;">
                         @endif
                     </div>
                     <p class="name">{{ $singleTtd->nama ?? ($surat->penandatangan_nama ?? 'Nama Pejabat') }}</p>

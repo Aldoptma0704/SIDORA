@@ -1,5 +1,4 @@
 @php
-    use SimpleSoftwareIO\QrCode\Facades\QrCode;
     use Illuminate\Support\Facades\Storage;
     use Illuminate\Support\Facades\Auth;
 
