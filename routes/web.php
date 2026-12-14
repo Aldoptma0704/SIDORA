@@ -73,7 +73,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/dashboard', [UserController::class, 'dashboard'])->name('dashboard');
         Route::match(['delete', 'post'], '/users/bulk-destroy', [UserController::class, 'bulkDestroy'])
             ->name('users.bulk-destroy');
-        Route::resource('/users', UserController::class);
+        Route::resource('/users', UserController::class)->except(['show']);
         Route::get('/laporan-surat', [UserController::class, 'laporan'])->name('laporan');
 
         // Surat Masuk dari Instansi Luar
@@ -92,7 +92,6 @@ Route::middleware(['auth', 'role:admin'])
             ->name('surat.masuk.destroy');
 
         // Laporan & Surat dari Pimpinan
-        Route::get('/surat-dari-pimpinan', [AdminSuratController::class, 'index'])->name('surat.dari-pimpinan');
         Route::get('/surat-dari-pimpinan/{id}', [AdminSuratController::class, 'lihat'])
             ->whereNumber('id')
             ->name('surat.dari-pimpinan.lihat');

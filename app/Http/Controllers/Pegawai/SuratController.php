@@ -436,7 +436,7 @@ class SuratController extends Controller
             'Akses ditolak.'
         );
 
-        $safeFileName = str_replace('/', '-', $surat->nomor_surat);
+        $safeFileName = str_replace('/', '-', $surat->nomor_surat ?: \Illuminate\Support\Str::slug($surat->judul));
 
         $pdf = \PDF::loadView('pegawai.surat.pdf_surat', compact('surat'))
             ->setPaper('A4', 'portrait');
@@ -485,8 +485,15 @@ class SuratController extends Controller
             ->where('status', 'draft')
             ->get();
 
+        $tanpaPenandatangan = [];
+
         foreach ($surats as $surat) {
-            // Urutan penandatangan pimpinan yang belum ditandatangani
+            if ($surat->penandatangans->isEmpty()) {
+                $tanpaPenandatangan[] = $surat->judul;
+
+                continue;
+            }
+
             $firstPendingPimpinan = $surat->penandatangans
                 ->where('peran', '!=', 'pembuat')
                 ->where('status', 'menunggu')
@@ -495,6 +502,7 @@ class SuratController extends Controller
 
             $surat->status = 'menunggu';
             if ($firstPendingPimpinan) {
+                // Bila akun pimpinan belum ditentukan, cocokkan lewat jabatan/bagian.
                 if (! $firstPendingPimpinan->user_id && $firstPendingPimpinan->jabatan) {
                     $targetJab = strtolower($firstPendingPimpinan->jabatan);
                     $matchedUser = User::where('role', 'pimpinan')
@@ -504,7 +512,7 @@ class SuratController extends Controller
                             $uBag = strtolower($u->bagian ?? '');
 
                             return ($uPos && (str_contains($targetJab, $uPos) || str_contains($uPos, $targetJab))) ||
-                                   ($uBag && str_contains($targetJab, $uBag));
+                                ($uBag && str_contains($targetJab, $uBag));
                         });
                     if ($matchedUser) {
                         $firstPendingPimpinan->user_id = $matchedUser->id;
@@ -513,11 +521,19 @@ class SuratController extends Controller
                 }
                 $surat->disposisi_user_id = $firstPendingPimpinan->user_id;
             } else {
-                // Jika tidak ada tanda tangan pimpinan lain (misal hanya tanda tangan sendiri):
+                // Hanya ditandatangani pembuat sendiri: tidak ada yang perlu menyetujui,
+                // langsung ke Admin untuk penomoran.
+                $surat->status = 'disetujui';
+                $surat->signed_at = now();
                 $surat->perlu_disposisi_admin = true;
                 $surat->disposisi_user_id = null;
             }
             $surat->save();
+        }
+
+        if ($tanpaPenandatangan) {
+            return redirect()->route('pegawai.surat.status')
+                ->with('error', 'Surat belum memiliki penandatangan: '.implode(', ', $tanpaPenandatangan));
         }
 
         return redirect()->route('pegawai.surat.status')->with('success', 'Surat berhasil diajukan untuk persetujuan.');
@@ -641,8 +657,12 @@ class SuratController extends Controller
     {
         $surat = Surat::findOrFail($id);
 
-        if ($surat->user_id !== auth()->id()) {
+        if ($surat->user_id != auth()->id()) {
             return response()->json(['error' => 'Akses ditolak.'], 403);
+        }
+
+        if (in_array($surat->status, ['menunggu', 'disetujui'], true)) {
+            return response()->json(['error' => 'Surat ini tidak dapat diubah.'], 403);
         }
 
         // Validasi input API
