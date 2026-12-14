@@ -7,7 +7,7 @@
 > **Disclaimer:** SIDORA is an independent project developed by students. It is **not** an official product of, and is not endorsed by, Dinas Tenaga Kerja Provinsi Lampung or any other government agency, and it is not affiliated with SRIKANDI.
 
 <p align="center">
-  <a href="https://github.com/Aldoptma0704/SIDORA/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/Aldoptma0704/SIDORA/tests.yml?branch=main&style=for-the-badge&label=tests" alt="Tests"/></a>
+  <a href="https://github.com/Aldoptma0704/SIDORA/actions/workflows/tests.yaml"><img src="https://img.shields.io/github/actions/workflow/status/Aldoptma0704/SIDORA/tests.yaml?branch=main&style=for-the-badge&label=tests" alt="Tests"/></a>
   <a href="https://laravel.com"><img src="https://img.shields.io/badge/Laravel-10.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 10"/></a>
   <a href="https://php.net"><img src="https://img.shields.io/badge/PHP-%5E8.1-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.1+"/></a>
   <a href="https://tailwindcss.com"><img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS"/></a>
@@ -180,8 +180,12 @@ erDiagram
         string kontak_instansi
         string email_instansi
         string website_instansi
+        string penandatangan_jabatan
+        string penandatangan_nama
+        text penandatangan_nip
         enum status "draft, draft_pimpinan, menunggu, disetujui, ditolak, dikirim"
         text alasan_penolakan "Rejection Remarks"
+        string disposisi
         bigint disposisi_user_id FK "Active Assigned Reviewer"
         boolean perlu_disposisi_admin "Flag for Admin Numbering"
         timestamp signed_at
@@ -201,6 +205,7 @@ erDiagram
         string tanda_tangan "Signature File Path"
         timestamp signed_at
         string catatan "Remarks"
+        timestamps created_at_updated_at
     }
 
     disposis {
@@ -300,7 +305,7 @@ Run the full suite:
 php artisan test
 ```
 
-The suite contains **128 tests** covering:
+The suite contains **158 tests** covering:
 
 - **Authentication** (`LoginTest`): valid and invalid login flows
 - **RBAC** (`RbacTest`): guests redirected, wrong roles receive `403`
@@ -337,7 +342,7 @@ SIDORA includes starter API endpoints ready for mobile or microservice integrati
 | Method | Endpoint | Auth Middleware | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/user` | `auth:sanctum` | Retrieve authenticated user profile |
-| `PUT` | `/api/pegawai/surat/{id}` | Standard API | Update draft letter metadata |
+| `PUT` | `/api/pegawai/surat/{id}` | `auth:sanctum`, `throttle:60,1` | Update draft letter metadata |
 
 ---
 
